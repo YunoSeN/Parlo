@@ -81,10 +81,10 @@ export function WeeklyGoalsWidget({
 
     const weekEndDisplay = new Date(weekEnd);
     weekEndDisplay.setDate(weekEndDisplay.getDate() - 1);
-    const rangeLabel = `${weekStart.toLocaleDateString(undefined, {
+    const rangeLabel = `${weekStart.toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
-    })} – ${weekEndDisplay.toLocaleDateString(undefined, {
+    })} – ${weekEndDisplay.toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
     })}`;

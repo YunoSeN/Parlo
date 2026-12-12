@@ -8,12 +8,12 @@ import {
   BookmarkPlus,
   ChevronDown,
   ChevronUp,
-  Mic,
   PhoneOff,
   RotateCcw,
   Send,
   Volume2,
 } from "lucide-react";
+import { IconStudioMic } from "./ParloIcons";
 import { LANGUAGES } from "../data/catalog";
 import { LiveConnectionState } from "../hooks/useLivePartner";
 import { speakWithBrowserTts } from "../lib/audio";
@@ -29,7 +29,24 @@ import {
   SpatialPropEntry,
 } from "../three/dioramaCatalog";
 import { LanguageOption, SpatialRoomId } from "../types";
-import { LightRays } from "./LightRays";
+
+const ROOM_MOOD_GLOW: Record<
+  SpatialRoomId,
+  { dark: string; light: string }
+> = {
+  "madrid-cafe": {
+    dark: "radial-gradient(ellipse 76% 58% at 54% 26%, rgba(232, 180, 76, 0.14), transparent 70%), radial-gradient(ellipse 60% 48% at 22% 78%, rgba(230, 107, 76, 0.08), transparent 72%)",
+    light: "radial-gradient(ellipse 76% 58% at 54% 26%, rgba(232, 180, 76, 0.22), transparent 70%), radial-gradient(ellipse 60% 48% at 22% 78%, rgba(26, 75, 124, 0.08), transparent 72%)",
+  },
+  "tokyo-counter": {
+    dark: "radial-gradient(ellipse 74% 58% at 50% 24%, rgba(234, 140, 160, 0.12), transparent 70%), radial-gradient(ellipse 64% 48% at 75% 74%, rgba(255, 179, 87, 0.09), transparent 72%)",
+    light: "radial-gradient(ellipse 74% 58% at 50% 24%, rgba(185, 54, 45, 0.12), transparent 70%), radial-gradient(ellipse 64% 48% at 75% 74%, rgba(28, 58, 110, 0.08), transparent 72%)",
+  },
+  "paris-bookshop": {
+    dark: "radial-gradient(ellipse 76% 58% at 50% 24%, rgba(140, 168, 248, 0.13), transparent 70%), radial-gradient(ellipse 60% 48% at 26% 78%, rgba(228, 191, 107, 0.07), transparent 72%)",
+    light: "radial-gradient(ellipse 76% 58% at 50% 24%, rgba(36, 59, 130, 0.11), transparent 70%), radial-gradient(ellipse 60% 48% at 26% 78%, rgba(201, 153, 60, 0.1), transparent 72%)",
+  },
+};
 
 interface SpatialSceneViewProps {
   language: LanguageOption;
@@ -128,6 +145,7 @@ export function SpatialSceneView({
   const selectedPropRef = useRef<string>(selectedPropId);
   const hoveredPropRef = useRef<string | null>(null);
   const activePropsRef = useRef<SpatialPropEntry[]>(activeRoom.props);
+  const propBounceRef = useRef<Map<string, number>>(new Map());
   const cameraGlideRef = useRef<{
     active: boolean;
     pos: THREE.Vector3;
@@ -156,7 +174,8 @@ export function SpatialSceneView({
   const applyFloorAndRimPalette = useCallback(
     (
       rimLight: THREE.DirectionalLight,
-      floorMaterial: THREE.MeshStandardMaterial
+      floorMaterial: THREE.MeshStandardMaterial,
+      fog?: THREE.FogExp2 | null
     ) => {
       const root = document.documentElement;
       const styles = getComputedStyle(root);
@@ -171,9 +190,12 @@ export function SpatialSceneView({
 
       try {
         rimLight.color.set(primary);
-        rimLight.intensity = isDarkMode ? 0.95 : 0.65;
-        floorMaterial.color.set(isDarkMode ? 0x151923 : 0xdce3ec);
-        floorMaterial.opacity = isDarkMode ? 0.9 : 0.94;
+        rimLight.intensity = isDarkMode ? 0.92 : 0.62;
+        floorMaterial.color.set(isDarkMode ? 0x12100d : 0xe4ddd0);
+        floorMaterial.opacity = isDarkMode ? 0.92 : 0.94;
+        if (fog) {
+          fog.color.set(isDarkMode ? 0x0b0a09 : 0xefe9dd);
+        }
       } catch {
         // Ignore non-standard CSS colors
       }
@@ -216,7 +238,8 @@ export function SpatialSceneView({
       if (runtime) {
         applyFloorAndRimPalette(
           runtime.rimLight,
-          runtime.diorama.studioFloorMaterial
+          runtime.diorama.studioFloorMaterial,
+          runtime.scene.fog as THREE.FogExp2 | null
         );
       }
     };
@@ -263,6 +286,7 @@ export function SpatialSceneView({
 
   const focusProp = useCallback((prop: SpatialPropEntry) => {
     setSelectedPropId(prop.id);
+    propBounceRef.current.set(prop.id, 1);
     cameraGlideRef.current = {
       active: true,
       pos: new THREE.Vector3(...prop.cameraOffset),
@@ -325,13 +349,23 @@ export function SpatialSceneView({
 
     applyFloorAndRimPalette(
       runtime.rimLight,
-      nextDiorama.studioFloorMaterial
+      nextDiorama.studioFloorMaterial,
+      runtime.scene.fog as THREE.FogExp2 | null
     );
 
     if (!runtime.isSoftwareGl) {
       runtime.renderer.compile(runtime.scene, runtime.camera);
     }
 
+    // Smooth establishing camera swoop into the newly entered room
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced) {
+      runtime.camera.position.set(
+        room.defaultCameraPos[0] * 1.18,
+        room.defaultCameraPos[1] + 0.75,
+        room.defaultCameraPos[2] * 1.18
+      );
+    }
     cameraGlideRef.current = {
       active: true,
       pos: new THREE.Vector3(...room.defaultCameraPos),
@@ -395,6 +429,8 @@ export function SpatialSceneView({
 
     const scene = new THREE.Scene();
     scene.background = null;
+    const sceneFog = new THREE.FogExp2(0x0b0a09, 0.056);
+    scene.fog = sceneFog;
 
     // Studio IBL environment reflections via PMREMGenerator + RoomEnvironment
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -408,7 +444,20 @@ export function SpatialSceneView({
       0.1,
       60
     );
-    camera.position.set(...initialRoom.defaultCameraPos);
+    if (reducedMotion) {
+      camera.position.set(...initialRoom.defaultCameraPos);
+    } else {
+      camera.position.set(
+        initialRoom.defaultCameraPos[0] * 1.2,
+        initialRoom.defaultCameraPos[1] + 0.85,
+        initialRoom.defaultCameraPos[2] * 1.2
+      );
+      cameraGlideRef.current = {
+        active: true,
+        pos: new THREE.Vector3(...initialRoom.defaultCameraPos),
+        target: new THREE.Vector3(...initialRoom.defaultTargetPos),
+      };
+    }
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(...initialRoom.defaultTargetPos);
@@ -429,7 +478,7 @@ export function SpatialSceneView({
     hemiLight.position.set(0, 8, 0);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff1dc, 2.2);
+    const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.85);
     keyLight.position.set(4.5, 6.2, 3.8);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.width = 1024;
@@ -462,7 +511,11 @@ export function SpatialSceneView({
     const initialDiorama = buildRoomDiorama(initialRoom.id, maxAnisotropy);
     scene.add(initialDiorama.root);
 
-    applyFloorAndRimPalette(rimLight, initialDiorama.studioFloorMaterial);
+    applyFloorAndRimPalette(
+      rimLight,
+      initialDiorama.studioFloorMaterial,
+      sceneFog
+    );
 
     stageRuntimeRef.current = {
       scene,
@@ -551,6 +604,7 @@ export function SpatialSceneView({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      renderer.render(scene, camera);
     });
     resizeObserver.observe(mount);
 
@@ -583,6 +637,9 @@ export function SpatialSceneView({
 
     const tick = () => {
       if (disposed) return;
+      if (document.hidden) {
+        return;
+      }
       const dt = Math.min(clock.getDelta(), 0.1);
       const elapsed = clock.getElapsedTime();
       const activeDiorama = stageRuntimeRef.current?.diorama;
@@ -609,12 +666,21 @@ export function SpatialSceneView({
           const isHovered = id === hoveredPropRef.current;
           const baseRotY = activeDiorama.propBaseRotY.get(id) ?? 0;
 
-          const targetY = isSelected
-            ? 0.042 + (reducedMotion ? 0 : Math.sin(elapsed * 2.1) * 0.008)
-            : isHovered
-            ? 0.024
-            : 0;
-          const targetScale = isSelected ? 1.035 : isHovered ? 1.02 : 1.0;
+          // Tactile Bruno-Simon-style spring impulse on click
+          const bounceVal = propBounceRef.current.get(id) ?? 0;
+          const nextBounce = bounceVal > 0.004 ? bounceVal * Math.exp(-7.5 * dt) : 0;
+          propBounceRef.current.set(id, nextBounce);
+          const bounceLift = Math.sin(nextBounce * Math.PI) * 0.11;
+
+          const targetY =
+            (isSelected
+              ? 0.042 + (reducedMotion ? 0 : Math.sin(elapsed * 2.1) * 0.008)
+              : isHovered
+              ? 0.024
+              : 0) + (reducedMotion ? 0 : bounceLift);
+          const targetScale =
+            (isSelected ? 1.035 : isHovered ? 1.02 : 1.0) +
+            (reducedMotion ? 0 : nextBounce * 0.07);
           const targetRotY =
             isSelected && !reducedMotion
               ? baseRotY + Math.sin(elapsed * 0.9) * 0.14
@@ -736,10 +802,19 @@ export function SpatialSceneView({
       }
     };
 
+    const onVisibilityChange = () => {
+      if (!document.hidden && !disposed) {
+        clock.getDelta();
+        tick();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     tick();
 
     return () => {
       disposed = true;
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
       resizeObserver.disconnect();
@@ -775,36 +850,18 @@ export function SpatialSceneView({
   const isSaved = savedPhraseStrings.has(localized.term.trim().toLowerCase());
   const isLive = connectionState === "live";
 
+  const roomMood = ROOM_MOOD_GLOW[activeRoomId] ?? ROOM_MOOD_GLOW["madrid-cafe"];
+
   return (
     <div
-      className="relative w-full h-[calc(100dvh-3.5rem)] sm:h-[calc(100dvh-4rem)] overflow-hidden bg-[var(--parlo-canvas)]"
       style={{
+        viewTransitionName: "parlo-portal",
         backgroundImage: atmospherePalette.isDark
-          ? "radial-gradient(ellipse 80% 60% at 50% 24%, rgba(255,255,255,0.03), transparent 72%), linear-gradient(180deg, var(--parlo-viewport) 0%, var(--parlo-canvas) 62%, var(--parlo-shell) 100%)"
-          : "radial-gradient(ellipse 80% 60% at 50% 24%, rgba(255,255,255,0.6), transparent 72%), linear-gradient(180deg, #e7edf5 0%, var(--parlo-canvas) 70%, var(--parlo-surface) 100%)",
+          ? `${roomMood.dark}, linear-gradient(180deg, var(--parlo-viewport) 0%, var(--parlo-canvas) 62%, var(--parlo-shell) 100%)`
+          : `${roomMood.light}, linear-gradient(180deg, #ede7db 0%, var(--parlo-canvas) 70%, var(--parlo-surface-solid) 100%)`,
       }}
+      className="relative w-full h-[calc(100dvh-3.5rem)] sm:h-[calc(100dvh-4rem)] overflow-hidden bg-[var(--parlo-canvas)]"
     >
-      {/* Atmospheric WebGL Volumetric LightRays synced to active culture CSS variables */}
-      <LightRays
-        raysOrigin="top-right"
-        raysColor={atmospherePalette.primary}
-        secondaryColor={atmospherePalette.accent}
-        raysSpeed={0.42}
-        lightSpread={1.25}
-        rayLength={1.45}
-        pulsating={false}
-        fadeDistance={1.0}
-        followMouse={true}
-        mouseInfluence={0.07}
-        noiseAmount={0.03}
-        distortion={0.04}
-        intensity={
-          (atmospherePalette.isDark ? 0.34 : 0.16) +
-          (isPartnerSpeaking ? 0.05 : 0)
-        }
-        className="z-0"
-      />
-
       {/* Isolated Transparent WebGL 3D Diorama Canvas Container */}
       <div
         ref={canvasMountRef}
@@ -944,16 +1001,16 @@ export function SpatialSceneView({
               initial={{ opacity: 0, y: 18, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 18, scale: 0.96 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative overflow-hidden w-full bg-[#0d111a]/94 text-[#f1f5f9] border border-[#ffffff]/14 rounded-xl p-4 shadow-[0_20px_50px_-14px_rgba(0,0,0,0.75)] space-y-3"
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="relative overflow-hidden w-full bg-[var(--parlo-surface-solid)]/95 backdrop-blur-xl text-[var(--parlo-ink)] border border-[var(--parlo-border)] rounded-xl p-4 parlo-editorial-frame space-y-3"
             >
               <div
                 aria-hidden="true"
                 data-culture={language.code}
-                className="parlo-motif-overlay parlo-motif-corner parlo-motif-dark"
+                className="parlo-motif-overlay parlo-motif-corner"
               />
               {/* Row 1: Prop selector buttons + camera reset + voice toggle */}
-              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#ffffff]/10">
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--parlo-border)]">
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
                   {activeRoom.props.map((prop) => {
                     const active = prop.id === activeProp.id;
@@ -968,7 +1025,7 @@ export function SpatialSceneView({
                         className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           active
                             ? "bg-[var(--parlo-primary)] border-[var(--parlo-primary)] text-[var(--parlo-on-solid)] font-semibold"
-                            : "bg-[#1a2233] border-[#ffffff]/10 text-[#cbd5e1] hover:bg-[#242f46] hover:text-[#ffffff]"
+                            : "bg-[var(--parlo-surface)] border-[var(--parlo-border)] text-[var(--parlo-ink-secondary)] hover:border-[var(--parlo-primary)] hover:text-[var(--parlo-ink)]"
                         }`}
                       >
                         {prop.label}
@@ -981,7 +1038,7 @@ export function SpatialSceneView({
                   <button
                     type="button"
                     onClick={resetCamera}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#cbd5e1] bg-[#1a2233] border border-[#ffffff]/10 hover:bg-[#242f46] hover:text-[#ffffff] rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--parlo-ink-secondary)] bg-[var(--parlo-surface)] border border-[var(--parlo-border)] hover:border-[var(--parlo-primary)] hover:text-[var(--parlo-ink)] rounded-md transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                     Reset View
@@ -1002,7 +1059,7 @@ export function SpatialSceneView({
                       onClick={onStartSession}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[var(--parlo-on-solid)] bg-[var(--parlo-primary)] hover:bg-[var(--parlo-primary-hover)] rounded-md transition-colors whitespace-nowrap cursor-pointer"
                     >
-                      <Mic className="w-3.5 h-3.5" aria-hidden="true" />
+                      <IconStudioMic className="w-3.5 h-3.5" />
                       Start Voice
                     </button>
                   )}
@@ -1016,24 +1073,24 @@ export function SpatialSceneView({
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                      <span className="font-display text-lg font-semibold text-[#f8fafc]">
+                      <span className="font-serif-editorial text-xl font-medium text-[var(--parlo-ink)]">
                         {localized.term}
                       </span>
                       {localized.reading && (
-                        <span className="font-mono text-xs text-[#94a3b8]">
+                        <span className="font-mono text-xs text-[var(--parlo-primary)]">
                           {localized.reading}
                         </span>
                       )}
-                      <span className="text-xs text-[#cbd5e1]">
+                      <span className="text-xs text-[var(--parlo-ink-secondary)]">
                         — {localized.meaning}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-[#cbd5e1] line-clamp-2 sm:truncate">
+                    <p className="mt-1 text-xs text-[var(--parlo-ink-muted)] line-clamp-2 sm:truncate">
                       Prompt: “{localized.samplePrompt}”
                     </p>
                   </div>
@@ -1047,7 +1104,7 @@ export function SpatialSceneView({
                           language.speechLocale
                         )
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#e2e8f0] bg-[#1a2233] border border-[#ffffff]/10 hover:bg-[#242f46] hover:text-[#ffffff] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[var(--parlo-ink-secondary)] bg-[var(--parlo-surface)] border border-[var(--parlo-border)] hover:border-[var(--parlo-primary)] hover:text-[var(--parlo-ink)] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
                       Listen
@@ -1066,7 +1123,7 @@ export function SpatialSceneView({
                           note: localized.samplePrompt,
                         })
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#e2e8f0] bg-[#1a2233] border border-[#ffffff]/10 hover:bg-[#242f46] hover:text-[#ffffff] disabled:text-[#34d399] disabled:border-[#34d399]/30 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[var(--parlo-ink-secondary)] bg-[var(--parlo-surface)] border border-[var(--parlo-border)] hover:border-[var(--parlo-primary)] hover:text-[var(--parlo-ink)] disabled:text-[var(--parlo-success)] disabled:border-[var(--parlo-success)]/40 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                     >
                       {isSaved ? (
                         <BookmarkCheck

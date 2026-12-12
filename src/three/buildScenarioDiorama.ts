@@ -48,11 +48,11 @@ function createMarbleTexture(maxAnisotropy: number): {
   colorCanvas.height = size;
   const ctx = colorCanvas.getContext("2d")!;
 
-  // Pale cool marble travertine base
-  ctx.fillStyle = "#e8ecef";
+  // Warm cream travertine marble base (prevents harsh white specular blowout)
+  ctx.fillStyle = "#d2c7b6";
   ctx.fillRect(0, 0, size, size);
 
-  // Subtle organic veining
+  // Subtle organic warm travertine veining
   for (let i = 0; i < 28; i++) {
     ctx.beginPath();
     const startY = (i / 28) * size;
@@ -64,7 +64,7 @@ function createMarbleTexture(maxAnisotropy: number): {
       ctx.lineTo(x, startY + wave);
     }
     ctx.strokeStyle =
-      i % 3 === 0 ? "rgba(148, 163, 184, 0.22)" : "rgba(203, 213, 225, 0.28)";
+      i % 3 === 0 ? "rgba(138, 121, 100, 0.28)" : "rgba(242, 234, 220, 0.34)";
     ctx.lineWidth = i % 4 === 0 ? 2.2 : 1;
     ctx.stroke();
   }
@@ -331,6 +331,104 @@ export function buildScenarioDiorama(
   );
   walnutApron.position.y = -0.46;
   counterGroup.add(walnutApron);
+
+  // Architectural Madrid Café Rear Wall, Sunlit Archway & Wooden Louvers
+  const cafeArchGroup = new THREE.Group();
+  const plasterWallMat = new THREE.MeshStandardMaterial({
+    color: 0x3b2c24,
+    roughness: 0.92,
+    metalness: 0.02,
+  });
+  const backWall = new THREE.Mesh(
+    new THREE.BoxGeometry(7.6, 3.8, 0.16),
+    plasterWallMat
+  );
+  backWall.position.set(0, 1.15, -2.25);
+  backWall.receiveShadow = true;
+  cafeArchGroup.add(backWall);
+
+  // Sunlit tall Madrid café casement window with walnut frame & warm wainscoting rail
+  const sunlitWindowMat = new THREE.MeshStandardMaterial({
+    color: 0xffdfab,
+    emissive: 0xffb85c,
+    emissiveIntensity: 0.34,
+    roughness: 0.45,
+    metalness: 0.0,
+  });
+  const windowBack = new THREE.Mesh(
+    new THREE.BoxGeometry(2.15, 2.35, 0.05),
+    sunlitWindowMat
+  );
+  windowBack.position.set(-1.15, 1.42, -2.14);
+  cafeArchGroup.add(windowBack);
+
+  // Outer walnut window frame & transom lintel
+  const lintel = new THREE.Mesh(
+    new THREE.BoxGeometry(2.38, 0.12, 0.14),
+    darkWalnutMat
+  );
+  lintel.position.set(-1.15, 2.62, -2.11);
+  cafeArchGroup.add(lintel);
+
+  const sill = new THREE.Mesh(
+    new THREE.BoxGeometry(2.34, 0.07, 0.14),
+    darkWalnutMat
+  );
+  sill.position.set(-1.15, 0.24, -2.1);
+  cafeArchGroup.add(sill);
+
+  const dadoRail = new THREE.Mesh(
+    new THREE.BoxGeometry(7.6, 0.08, 0.12),
+    darkWalnutMat
+  );
+  dadoRail.position.set(0, 0.24, -2.14);
+  cafeArchGroup.add(dadoRail);
+
+  // Dark iron window mullions & horizontal sun louvers
+  for (const xOff of [-2.22, -1.15, -0.08]) {
+    const mullion = new THREE.Mesh(
+      new THREE.BoxGeometry(0.06, 2.38, 0.1),
+      matteIronMat
+    );
+    mullion.position.set(xOff, 1.42, -2.11);
+    cafeArchGroup.add(mullion);
+  }
+  for (let i = 0; i < 4; i++) {
+    const slat = new THREE.Mesh(
+      new THREE.BoxGeometry(2.18, 0.04, 0.12),
+      darkWalnutMat
+    );
+    slat.position.set(-1.15, 0.65 + i * 0.48, -2.1);
+    slat.rotation.x = 0.22;
+    cafeArchGroup.add(slat);
+  }
+
+  // Warm walnut espresso shelf on right wall
+  const rearShelf = new THREE.Mesh(
+    new THREE.BoxGeometry(2.4, 0.08, 0.42),
+    darkWalnutMat
+  );
+  rearShelf.position.set(1.55, 1.05, -2.02);
+  rearShelf.castShadow = true;
+  cafeArchGroup.add(rearShelf);
+
+  const shelfTrim = new THREE.Mesh(
+    new THREE.BoxGeometry(2.44, 0.025, 0.44),
+    brushedBrassMat
+  );
+  shelfTrim.position.set(1.55, 1.01, -2.02);
+  cafeArchGroup.add(shelfTrim);
+
+  for (let i = 0; i < 3; i++) {
+    const canister = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.11, 0.24 + (i % 2) * 0.06, 18),
+      i === 1 ? brushedBrassMat : cobaltGlazeMat
+    );
+    canister.position.set(1.0 + i * 0.52, 1.21, -2.0);
+    cafeArchGroup.add(canister);
+  }
+
+  counterGroup.add(cafeArchGroup);
 
   // Radial-faded studio floor disc beneath table: grounds contact shadows cleanly
   // while dissolving softly into the LightRays WebGL atmospheric backdrop

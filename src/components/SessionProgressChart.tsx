@@ -119,7 +119,7 @@ export function SessionProgressChart({
           : 0;
       const talkMinutes = Number((session.durationSeconds / 60).toFixed(1));
       const d = new Date(session.date);
-      const shortDate = d.toLocaleDateString(undefined, {
+      const shortDate = d.toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
       });
@@ -127,7 +127,7 @@ export function SessionProgressChart({
       return {
         sessionId: session.id,
         label: `#${idx + 1} · ${shortDate}`,
-        fullDate: d.toLocaleDateString(undefined, {
+        fullDate: d.toLocaleDateString("en-US", {
           month: "short",
           day: "numeric",
           year: "numeric",

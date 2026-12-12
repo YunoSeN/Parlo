@@ -2,15 +2,18 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 import {
   CloudOff,
-  Command,
   Flame,
   Loader2,
   LogIn,
   LogOut,
-  Moon,
-  Sun,
   Upload,
 } from "lucide-react";
+import {
+  IconCommandKey,
+  IconMoonNocturne,
+  IconSunPaper,
+} from "./components/ParloIcons";
+import { EASE_EDITORIAL, runViewTransition } from "./lib/motion";
 import { AtmosphericBackdrop } from "./components/AtmosphericBackdrop";
 import { CommandPalette } from "./components/CommandPalette";
 import { LanguageCultureMenu } from "./components/LanguageCultureMenu";
@@ -50,10 +53,9 @@ import { sfxEngine } from "./lib/sfx";
 import { computeDailyStreak } from "./lib/streaks";
 import {
   CountryFontSpec,
-  createInitialCategoryFonts,
   ensureCulturalFontLoaded,
+  getCountryFontByCode,
   getCultureByLanguage,
-  pickRandomCountryFont,
   syncCulturalMotifCssVariables,
 } from "./lib/cultures";
 import { DEFAULT_THEME_ID, PARLO_THEMES, ThemeId } from "./lib/themes";
@@ -101,6 +103,12 @@ const ReviewView = lazy(() =>
   }))
 );
 
+const CadenceFolioExperiment = lazy(() =>
+  import("./experiments/cadenceFolio/CadenceFolioExperiment").then((m) => ({
+    default: m.CadenceFolioExperiment,
+  }))
+);
+
 const THEME_STORAGE_KEY = "parlo_theme_v3";
 const SFX_STORAGE_KEY = "parlo_sfx_enabled_v1";
 const AMBIENT_VOL_STORAGE_KEY = "parlo_ambient_volume_v1";
@@ -131,9 +139,6 @@ const VIEW_ORDER: AppView[] = [
 export default function App() {
   const [activeView, setActiveView] = useState<AppView>("studio");
   const [viewDirection, setViewDirection] = useState<number>(1);
-  const [categoryFonts, setCategoryFonts] = useState<
-    Record<AppView, CountryFontSpec>
-  >(() => createInitialCategoryFonts());
   const { user, authError, signInWithGoogle, logout, getToken, clearAuthError } =
     useAuth();
 
@@ -146,19 +151,17 @@ export default function App() {
   }, [getToken]);
 
   const handleNavigateView = useCallback((view: AppView) => {
-    setActiveView((prev) => {
-      if (prev !== view) {
-        const prevIdx = VIEW_ORDER.indexOf(prev);
-        const nextIdx = VIEW_ORDER.indexOf(view);
-        setViewDirection(nextIdx >= prevIdx ? 1 : -1);
-        sfxEngine.playNav();
-      }
-      return view;
-    });
-    setCategoryFonts((prev) => ({
-      ...prev,
-      [view]: pickRandomCountryFont(prev[view]?.code),
-    }));
+    runViewTransition(() => {
+      setActiveView((prev) => {
+        if (prev !== view) {
+          const prevIdx = VIEW_ORDER.indexOf(prev);
+          const nextIdx = VIEW_ORDER.indexOf(view);
+          setViewDirection(nextIdx >= prevIdx ? 1 : -1);
+          sfxEngine.playNav();
+        }
+        return view;
+      });
+    }, { type: view === "spatial" ? "portal" : "nav" });
   }, []);
 
   // Account-scoped persistent collections (isolated between guest and each signed-in UID)
@@ -184,9 +187,12 @@ export default function App() {
   const [pendingGuestMigration, setPendingGuestMigration] =
     useState<GuestMigrationSummary | null>(null);
   const [importingGuestData, setImportingGuestData] = useState<boolean>(false);
-  const [onboardingOpen, setOnboardingOpen] = useState<boolean>(
-    () => !readStorage<boolean>(ONBOARDING_DONE_KEY, false)
-  );
+  // Non-blocking first visit: land directly in the Atelier Portal & Studio; Setup Guide stays accessible anytime
+  const [onboardingOpen, setOnboardingOpen] = useState<boolean>(false);
+  const [experimentOpen, setExperimentOpen] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return new URLSearchParams(window.location.search).get("experiment") === "cadence-folio";
+  });
   const [activeSoundLayers, setActiveSoundLayers] = useState<
     SoundscapeLayerId[]
   >([]);
@@ -399,6 +405,17 @@ export default function App() {
   const [languageCode, setLanguageCode] = useState<string>(
     SCENARIOS[0].defaultLanguageCode
   );
+  const categoryFonts = useMemo<Record<AppView, CountryFontSpec>>(() => {
+    const activeFont = getCountryFontByCode(languageCode);
+    return {
+      studio: activeFont,
+      spatial: activeFont,
+      scenarios: activeFont,
+      phrasebook: activeFont,
+      review: activeFont,
+      pricing: activeFont,
+    };
+  }, [languageCode]);
   const [languageSelectionCount, setLanguageSelectionCount] = useState<number>(0);
   const [level, setLevel] = useState<CefrLevel>(SCENARIOS[0].recommendedLevel);
   const [voiceName, setVoiceName] = useState<VoiceName>(
@@ -1208,14 +1225,54 @@ export default function App() {
     setOnboardingOpen(true);
   }, []);
 
-  const handleToggleTheme = useCallback(() => {
-    setThemeId((prev) => {
-      const next =
-        prev === "obsidian-glass" ? "soft-ceramic" : "obsidian-glass";
-      sfxEngine.playToggle(next === "soft-ceramic");
-      return next;
-    });
+  const handleOpenExperiment = useCallback(() => {
+    sfxEngine.playOpenModal();
+    setExperimentOpen(true);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("experiment", "cadence-folio");
+      window.history.replaceState({}, "", url.toString());
+    }
   }, []);
+
+  const handleCloseExperiment = useCallback(() => {
+    sfxEngine.playToggle(false);
+    setExperimentOpen(false);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("experiment");
+      window.history.replaceState({}, "", url.toString());
+    }
+  }, []);
+
+  const handleToggleTheme = useCallback(() => {
+    runViewTransition(() => {
+      setThemeId((prev) => {
+        const next =
+          prev === "obsidian-glass" ? "soft-ceramic" : "obsidian-glass";
+        sfxEngine.playToggle(next === "soft-ceramic");
+        return next;
+      });
+    }, { type: "theme" });
+  }, []);
+
+  if (experimentOpen) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center bg-[#F5F0E6] text-[#181613] text-xs uppercase tracking-[0.2em] font-mono">
+            Loading Cadence Folio…
+          </div>
+        }
+      >
+        <CadenceFolioExperiment
+          initialLanguageCode={languageCode}
+          onSelectLanguage={handleSelectLanguage}
+          onClose={handleCloseExperiment}
+        />
+      </Suspense>
+    );
+  }
 
   return (
     <div
@@ -1277,29 +1334,29 @@ export default function App() {
               onClick={handleToggleTheme}
               title={
                 themeId === "obsidian-glass"
-                  ? "Switch to Soft Ceramic (Light)"
-                  : "Switch to Obsidian Glass (Dark)"
+                  ? "Switch to Archival Paper (Light)"
+                  : "Switch to Nocturne Salon (Dark)"
               }
               aria-label={
                 themeId === "obsidian-glass"
-                  ? "Switch to Soft Ceramic light mode"
-                  : "Switch to Obsidian Glass dark mode"
+                  ? "Switch to Archival Paper light mode"
+                  : "Switch to Nocturne Salon dark mode"
               }
-              className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--parlo-border)] bg-[var(--parlo-surface)] text-[var(--parlo-ink-secondary)] hover:text-[var(--parlo-ink)] hover:border-[var(--parlo-primary)] transition-colors shrink-0 cursor-pointer overflow-hidden"
+              className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--parlo-border)] bg-[var(--parlo-surface-solid)] text-[var(--parlo-ink-secondary)] hover:text-[var(--parlo-ink)] hover:border-[var(--parlo-primary)] transition-colors shrink-0 cursor-pointer overflow-hidden"
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
                   key={themeId}
-                  initial={{ opacity: 0, rotate: -45, scale: 0.65 }}
+                  initial={{ opacity: 0, rotate: -35, scale: 0.72 }}
                   animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, rotate: 45, scale: 0.65 }}
-                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  exit={{ opacity: 0, rotate: 35, scale: 0.72 }}
+                  transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
                   className="inline-flex items-center justify-center"
                 >
                   {themeId === "obsidian-glass" ? (
-                    <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+                    <IconSunPaper className="w-3.5 h-3.5" />
                   ) : (
-                    <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                    <IconMoonNocturne className="w-3.5 h-3.5" />
                   )}
                 </motion.span>
               </AnimatePresence>
@@ -1492,13 +1549,11 @@ export default function App() {
             key={activeView}
             initial={
               activeView === "spatial"
-                ? { opacity: 0, scale: 0.985 }
+                ? { opacity: 0, scale: 0.99 }
                 : {
                     opacity: 0,
-                    x: viewDirection * 22,
-                    y: 8,
-                    scale: 0.992,
-                    filter: "blur(3px)",
+                    x: viewDirection * 18,
+                    y: 6,
                   }
             }
             animate={{
@@ -1506,20 +1561,17 @@ export default function App() {
               x: 0,
               y: 0,
               scale: 1,
-              filter: "blur(0px)",
             }}
             exit={
               activeView === "spatial"
-                ? { opacity: 0, scale: 0.985 }
+                ? { opacity: 0, scale: 0.99 }
                 : {
                     opacity: 0,
-                    x: viewDirection * -20,
-                    y: -6,
-                    scale: 0.99,
-                    filter: "blur(3px)",
+                    x: viewDirection * -16,
+                    y: -4,
                   }
             }
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
             style={{ transformOrigin: "50% 0%" }}
           >
         {activeView === "studio" && (
@@ -1703,8 +1755,8 @@ export default function App() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 border-t border-[var(--parlo-border)]/70 bg-[var(--parlo-surface)] backdrop-blur-md mt-8 pb-24 md:pb-20"
+            transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
+            className="relative z-10 border-t border-[var(--parlo-border)]/80 bg-[var(--parlo-surface-solid)]/90 backdrop-blur-md mt-8 pb-28 md:pb-24"
           >
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-[var(--parlo-ink-muted)]">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
@@ -1732,11 +1784,19 @@ export default function App() {
               <span aria-hidden="true">·</span>
               <button
                 type="button"
+                onClick={handleOpenExperiment}
+                className="text-[var(--parlo-ink-secondary)] hover:text-[var(--parlo-ink)] underline-offset-2 hover:underline cursor-pointer"
+              >
+                Creative Lab · Cadence Folio
+              </button>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
                 onClick={handleToggleCommandPalette}
                 className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono text-[var(--parlo-ink-secondary)] bg-[var(--parlo-canvas)] border border-[var(--parlo-border)] hover:border-[var(--parlo-ink-muted)] hover:text-[var(--parlo-ink)] rounded-md transition-colors cursor-pointer"
                 title="Open Quick Studio Launcher (Cmd/Ctrl + K)"
               >
-                <Command className="w-3 h-3" aria-hidden="true" />
+                <IconCommandKey className="w-3 h-3" />
                 <span>K Quick Jump</span>
               </button>
             </div>

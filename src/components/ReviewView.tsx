@@ -139,26 +139,9 @@ export function ReviewView({
               <span aria-hidden="true">·</span>
               <span>{activeCulture.landmarkTag}</span>
               <span aria-hidden="true">·</span>
-              <span>Speaking ledger & coaching debriefs</span>
-              {categoryFont && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>Type: {categoryFont.city}</span>
-                </>
-              )}
+              <span>Speaking ledger &amp; coaching debriefs</span>
             </p>
-            <h1
-              className="mt-2.5 font-serif-editorial text-3xl sm:text-5xl font-medium tracking-[-0.025em] leading-[1.08] text-[var(--parlo-ink)]"
-              style={
-                categoryFont
-                  ? {
-                      fontFamily: categoryFont.fontFamily,
-                      fontStyle: categoryFont.fontStyle,
-                      letterSpacing: categoryFont.letterSpacing,
-                    }
-                  : undefined
-              }
-            >
+            <h1 className="mt-2.5 font-serif-editorial text-3xl sm:text-5xl font-medium tracking-[-0.025em] leading-[1.08] text-[var(--parlo-ink)]">
               <EditorialTextReveal text="Session Review." />{" "}
               <span className="italic font-normal text-[var(--parlo-ink-muted)]">
                 Measure real spoken momentum.
@@ -304,7 +287,7 @@ export function ReviewView({
                     <span>{session.userTurnsCount} spoken turns</span>
                     <span aria-hidden="true">·</span>
                     <span>
-                      {new Date(session.date).toLocaleDateString(undefined, {
+                      {new Date(session.date).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
                       })}

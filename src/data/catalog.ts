@@ -7,6 +7,14 @@ import seoulCafeImg from '../assets/images/scenario_seoul_cafe_1795740488383.jpg
 import taipeiTeahouseImg from '../assets/images/scenario_taipei_teahouse_1795740489239.jpg';
 import lisbonBakeryImg from '../assets/images/scenario_lisbon_bakery_1795740491214.jpg';
 import milanBreraImg from '../assets/images/scenario_milan_brera_1795740490736.jpg';
+import madridDepthImg from '../assets/depth/depth_madrid.jpg';
+import tokyoDepthImg from '../assets/depth/depth_tokyo.jpg';
+import parisDepthImg from '../assets/depth/depth_paris.jpg';
+import berlinDepthImg from '../assets/depth/depth_berlin.jpg';
+import seoulDepthImg from '../assets/depth/depth_seoul.jpg';
+import taipeiDepthImg from '../assets/depth/depth_taipei.jpg';
+import lisbonDepthImg from '../assets/depth/depth_lisbon.jpg';
+import milanDepthImg from '../assets/depth/depth_milan.jpg';
 
 export const LANGUAGES: LanguageOption[] = [
   {
@@ -99,6 +107,7 @@ export const SCENARIOS: Scenario[] = [
     partnerRole: 'Neighborhood Barista',
     defaultVoice: 'Puck',
     imageUrl: madridCafeImg,
+    depthMapUrl: madridDepthImg,
     fallbackGradient: 'from-slate-800 via-slate-700 to-slate-900',
     summary:
       'Order coffee with a custom milk preference, ask what came fresh out of the oven, and make brief morning small talk.',
@@ -151,6 +160,7 @@ export const SCENARIOS: Scenario[] = [
     partnerRole: 'Counter Chef & Owner',
     defaultVoice: 'Charon',
     imageUrl: tokyoCounterImg,
+    depthMapUrl: tokyoDepthImg,
     fallbackGradient: 'from-stone-800 via-slate-800 to-zinc-900',
     summary:
       'Take a seat at an intimate wooden dining counter, ask about seasonal dishes and ingredients, and talk about your evening.',
@@ -184,6 +194,7 @@ export const SCENARIOS: Scenario[] = [
     partnerRole: 'Independent Bookseller',
     defaultVoice: 'Zephyr',
     imageUrl: parisBookshopImg,
+    depthMapUrl: parisDepthImg,
     fallbackGradient: 'from-slate-700 via-slate-800 to-slate-950',
     summary:
       'Describe a book or film you recently loved, debate themes with the bookseller, and pick out a gift for a friend.',
@@ -214,6 +225,7 @@ export const SCENARIOS: Scenario[] = [
     partnerRole: 'Vinyl Café Host & Barista',
     defaultVoice: 'Kore',
     imageUrl: seoulCafeImg,
+    depthMapUrl: seoulDepthImg,
     fallbackGradient: 'from-amber-950 via-stone-800 to-slate-950',
     summary:
       'Order a hand-drip coffee or iced americano, ask what Korean vinyl record is spinning, and chat about favorite music and cafés.',
@@ -244,6 +256,7 @@ export const SCENARIOS: Scenario[] = [
     partnerRole: 'Tea Master & Host',
     defaultVoice: 'Zephyr',
     imageUrl: taipeiTeahouseImg,
+    depthMapUrl: taipeiDepthImg,
     fallbackGradient: 'from-amber-950 via-stone-900 to-zinc-950',
     summary:
       'Step out of a light evening drizzle, sample fragrant high-mountain oolong tea, and chat about tea flavors and favorite street snacks.',
@@ -274,6 +287,7 @@ export const SCENARIOS: Scenario[] = [
     partnerRole: 'Neighborhood Baker & Barista',
     defaultVoice: 'Puck',
     imageUrl: lisbonBakeryImg,
+    depthMapUrl: lisbonDepthImg,
     fallbackGradient: 'from-sky-950 via-slate-800 to-stone-900',
     summary:
       'Stop by a sunny corner padaria, ask for warm pastries fresh from the oven, order your morning coffee, and chat like a local regular.',
@@ -304,6 +318,7 @@ export const SCENARIOS: Scenario[] = [
     partnerRole: 'Lead Product Architect',
     defaultVoice: 'Fenrir',
     imageUrl: berlinStudioImg,
+    depthMapUrl: berlinDepthImg,
     fallbackGradient: 'from-slate-800 via-zinc-800 to-slate-950',
     summary:
       'Walk a colleague through a project milestone, negotiate a realistic timeline, and respond diplomatically to constructive feedback.',
@@ -334,6 +349,7 @@ export const SCENARIOS: Scenario[] = [
     partnerRole: 'Apartment Host',
     defaultVoice: 'Kore',
     imageUrl: milanBreraImg,
+    depthMapUrl: milanDepthImg,
     fallbackGradient: 'from-slate-700 via-blue-950 to-slate-900',
     summary:
       'Tour a sunlit furnished apartment in Brera, clarify monthly utilities and transit links, and negotiate a flexible move-in date.',
@@ -364,6 +380,7 @@ export const SCENARIOS: Scenario[] = [
     partnerRole: 'Conversation Partner',
     defaultVoice: 'Zephyr',
     imageUrl: berlinStudioImg,
+    depthMapUrl: berlinDepthImg,
     fallbackGradient: 'from-blue-950 via-slate-800 to-slate-950',
     summary:
       'Speak freely about your day, travel, books, cinema, or weekend ideas with a responsive partner who keeps the dialogue flowing naturally.',

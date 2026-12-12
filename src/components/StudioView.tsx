@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   ChevronDown,
   CloudRain,
-  Compass,
   Disc3,
   Flame,
   Headphones,
@@ -51,13 +50,12 @@ import { AcousticStage } from "./AcousticStage";
 import { CulturalEtiquetteCard } from "./CulturalEtiquetteCard";
 import { DailyMissionStrip } from "./DailyMissionStrip";
 import { GlowCtaButton } from "./GlowCtaButton";
+import { IconSwitchScene } from "./ParloIcons";
 import { RadiantPromptInput } from "./RadiantPromptInput";
 import { RoleplayArtifactSheet } from "./RoleplayArtifactSheet";
-import { ScenarioImage } from "./ScenarioImage";
 import { StudioLandingHero } from "./StudioLandingHero";
 import { StudioPostSessionSummary } from "./StudioPostSessionSummary";
 import { StudioTunerBar } from "./StudioTunerBar";
-import { TiltCard3D } from "./TiltCard3D";
 import { WarmupCardDeck } from "./WarmupCardDeck";
 import {
   ClickableTranscriptText,
@@ -487,93 +485,69 @@ export function StudioView({
         {/* LEFT ZONE (66%): Voice Stage + Live Synchronized Transcript */}
         <section
           aria-label="Live conversation stage"
-          className="lg:col-span-8 bg-[var(--parlo-surface)] border border-[var(--parlo-border)] rounded-2xl parlo-machined-frame overflow-hidden flex flex-col"
+          className="lg:col-span-8 bg-[var(--parlo-surface-solid)] border border-[var(--parlo-border)] rounded-2xl parlo-editorial-frame overflow-hidden flex flex-col"
         >
-          {/* Active Scenario Editorial Card with Magnetic 3D Parallax */}
-          <div className="p-4 sm:p-5 border-b border-[var(--parlo-border)]/75">
-            <TiltCard3D
-              maxTilt={5.5}
-              magneticPull={5}
-              hoverScale={1.01}
-              className="relative overflow-hidden rounded-xl border border-[var(--parlo-border)]/80 bg-[var(--parlo-surface-alt)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-5"
-            >
-              <div
-                aria-hidden="true"
-                data-culture={language.code}
-                className="parlo-motif-overlay parlo-motif-header"
-              />
-              <div
-                className="relative z-10 w-full sm:w-32 h-24 rounded-lg overflow-hidden shrink-0 border border-[var(--parlo-border)]"
-                style={{ transform: "translateZ(16px)" }}
-              >
-                <ScenarioImage
-                  src={scenario.imageUrl}
-                  alt={scenario.title}
-                  title={scenario.title}
-                  fallbackGradient={scenario.fallbackGradient}
-                  className="w-full h-full"
-                />
+          {/* Streamlined Editorial Session Stage Header (zero duplicate thumbnail clutter) */}
+          <div className="px-5 py-4 border-b border-[var(--parlo-border)]/80 bg-[var(--parlo-surface)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--parlo-ink-muted)]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="font-mono uppercase tracking-[0.14em] text-[10px] text-[var(--parlo-primary)] font-semibold">
+                  {scenario.city}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{scenario.partnerName} ({scenario.partnerRole})</span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {language.name}
+                  {activeDialect ? ` · ${activeDialect.label}` : ""} ({level})
+                </span>
               </div>
-
-              <div
-                className="relative z-10 flex-1 min-w-0"
-                style={{ transform: "translateZ(10px)" }}
-              >
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--parlo-ink-muted)]">
-                  <span>{scenario.partnerName}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{scenario.partnerRole}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    {language.name}
-                    {activeDialect ? ` · ${activeDialect.label}` : ""} ({level})
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums text-[var(--parlo-ink)]">
-                    {formatTimer(elapsedSeconds)}
-                  </span>
-                </div>
-                <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-display text-2xl sm:text-[26px] font-bold text-[var(--parlo-ink)] leading-tight [text-wrap:balance]">
-                    {scenario.title}
-                  </h2>
-                  {!isLive && !isConnecting && (
-                    <button
-                      type="button"
-                      onClick={onOpenScenarios}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[var(--parlo-primary)] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
-                    >
-                      <Compass className="w-3.5 h-3.5" aria-hidden="true" />
-                      Switch scene
-                    </button>
-                  )}
-                </div>
-                <p className="mt-1.5 text-sm text-[var(--parlo-ink-secondary)] leading-relaxed">
-                  {scenario.summary}
-                </p>
-
-                {/* Live Session Progress Meter (real spoken turns, words, and scenario goals) */}
-                {(isLive || turns.length > 0) && (
-                  <div className="mt-3 pt-3 border-t border-[var(--parlo-border)]/60 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-mono text-[var(--parlo-ink-muted)] tabular-nums">
-                    <span>{turns.filter((t) => t.role === "user").length} spoken turns</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{userWordsSpoken} words</span>
-                    <span aria-hidden="true">·</span>
-                    <div className="flex items-center gap-2">
-                      <span>
-                        Goals {completedGoals.length}/{scenario.goals.length}
-                      </span>
-                      <div className="w-20 h-1.5 bg-[var(--parlo-canvas)] rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-[var(--parlo-primary)] rounded-full transition-all duration-300"
-                          style={{ width: `${goalProgressPct}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
+              <div className="flex items-center gap-3">
+                <span className="font-mono tabular-nums text-[var(--parlo-ink)]">
+                  {formatTimer(elapsedSeconds)}
+                </span>
+                {!isLive && !isConnecting && (
+                  <button
+                    type="button"
+                    onClick={onOpenScenarios}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--parlo-primary)] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                  >
+                    <IconSwitchScene className="w-3.5 h-3.5" />
+                    Switch scene
+                  </button>
                 )}
               </div>
-            </TiltCard3D>
+            </div>
+
+            <div className="mt-1.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5">
+              <h2 className="font-serif-editorial text-xl sm:text-2xl font-medium text-[var(--parlo-ink)] leading-tight [text-wrap:balance]">
+                {scenario.title}
+              </h2>
+            </div>
+            <p className="mt-1 text-xs sm:text-sm text-[var(--parlo-ink-secondary)] leading-relaxed max-w-2xl">
+              {scenario.summary}
+            </p>
+
+            {/* Live Session Progress Meter (real spoken turns, words, and scenario goals) */}
+            {(isLive || turns.length > 0) && (
+              <div className="mt-3 pt-3 border-t border-[var(--parlo-border)]/60 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-mono text-[var(--parlo-ink-muted)] tabular-nums">
+                <span>{turns.filter((t) => t.role === "user").length} spoken turns</span>
+                <span aria-hidden="true">·</span>
+                <span>{userWordsSpoken} words</span>
+                <span aria-hidden="true">·</span>
+                <div className="flex items-center gap-2">
+                  <span>
+                    Goals {completedGoals.length}/{scenario.goals.length}
+                  </span>
+                  <div className="w-20 h-1.5 bg-[var(--parlo-canvas)] rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[var(--parlo-primary)] rounded-full transition-all duration-300"
+                      style={{ width: `${goalProgressPct}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Focal Anchor: Recessed Glass/Neumorphic Acoustic Stage & Primary Voice Controls */}
@@ -1129,7 +1103,7 @@ export function StudioView({
         {/* RIGHT ZONE (34%): Coach, Hints & Goals Concept Deck */}
         <aside
           aria-label="Language coach and scenario goals"
-          className="lg:col-span-4 bg-[var(--parlo-surface)] border border-[var(--parlo-border)] rounded-2xl parlo-surface-elevated overflow-hidden flex flex-col"
+          className="lg:col-span-4 lg:sticky lg:top-20 bg-[var(--parlo-surface-solid)] border border-[var(--parlo-border)] rounded-2xl parlo-editorial-frame overflow-hidden flex flex-col"
         >
           {/* Segmented Deck Navigation with recessed well & tactile spring thumb */}
           <div className="relative overflow-hidden p-3 border-b border-[var(--parlo-border)]">
@@ -1188,7 +1162,7 @@ export function StudioView({
             </div>
           </div>
 
-          <div className="p-5 flex-1 min-h-[480px] max-h-[680px] overflow-y-auto">
+          <div className="p-5 flex-1 max-h-[70vh] overflow-y-auto">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={deckTab}

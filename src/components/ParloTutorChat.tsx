@@ -172,7 +172,7 @@ export function ParloTutorChat({
       case "conversation":
       default:
         return [
-          `${culture.greeting}! Let's practice "${scenario.title}" at a ${level} pace.`,
+          `${culture.greeting.replace(/!+$/, "")}! Let's practice "${scenario.title}" at ${/^[AEIOU]/i.test(level) ? "an" : "a"} ${level} pace.`,
           `Ask me an opening question in ${language.name} as ${scenario.partnerName}.`,
           `Let's do a quick 3-turn warm-up in ${language.name} about my day.`,
         ];

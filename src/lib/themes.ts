@@ -20,47 +20,47 @@ export interface ParloTheme {
 }
 
 /**
- * One unified adaptive Parlo surface architecture in two tactile studio finishes:
- * - Obsidian Glass (Dark-Mode-First): Floating obsidian shell, 60px precision grid,
- *   grainy fractal noise, 120px glow-spheres & blurred glass cards that morph to every language.
- * - Soft Ceramic (Neumorphic Light): Cool molded clay surfaces with dual opposing RGBA
- *   extruded & carved-inset shadows that tint seamlessly to every language.
+ * Atelier Cartographie Surface Architecture in two tactile finishes:
+ * - Nocturne Salon (id: "obsidian-glass", dark): Warm architectural obsidian-walnut
+ *   with bone-ivory ink, 1px hairline rules, and calibrated cultural pigment.
+ * - Archival Paper (id: "soft-ceramic", light): Warm cotton-washi stock with
+ *   charcoal ink, letterpress hairline framing, and rich mineral pigments.
  */
 export const PARLO_THEMES: ParloTheme[] = [
   {
     id: "obsidian-glass",
-    name: "Obsidian Glass",
+    name: "Nocturne Salon",
     mode: "dark",
     tagline:
-      "Floating obsidian shell, 60px architectural grid, 120px glow-spheres & blurred glass cards adapting to every language",
-    canvas: "#0C0C0F",
-    surface: "#121318",
-    ink: "#EBEBEB",
-    primary: "#CCFF00",
-    accent: "#10B981",
+      "Warm architectural obsidian, bone-ivory type, and calibrated cultural pigment",
+    canvas: "#0B0A09",
+    surface: "#141210",
+    ink: "#F3EFE7",
+    primary: "#E5B54F",
+    accent: "#E36446",
     swatches: [
-      { role: "Canvas", name: "Obsidian Shell", hex: "#0C0C0F" },
-      { role: "Ink", name: "Studio Chalk", hex: "#EBEBEB" },
-      { role: "Primary", name: "Culture Luminous", hex: "#CCFF00" },
-      { role: "Accent", name: "Culture Spark", hex: "#10B981" },
+      { role: "Canvas", name: "Nocturne Obsidian", hex: "#0B0A09" },
+      { role: "Ink", name: "Bone Ivory", hex: "#F3EFE7" },
+      { role: "Primary", name: "Culture Pigment", hex: "#E5B54F" },
+      { role: "Accent", name: "Culture Seal", hex: "#E36446" },
     ],
   },
   {
     id: "soft-ceramic",
-    name: "Soft Ceramic",
+    name: "Archival Paper",
     mode: "light",
     tagline:
-      "Tactile neumorphic cool-clay studio with dual opposing soft shadows & carved wells adapting to every language",
-    canvas: "#E0E5EC",
-    surface: "#E5E9F0",
-    ink: "#26303D",
-    primary: "#15548A",
-    accent: "#DF4B22",
+      "Warm cotton-washi paper stock, charcoal letterpress ink, and mineral accents",
+    canvas: "#F4F0E8",
+    surface: "#F9F6F0",
+    ink: "#191715",
+    primary: "#1B4965",
+    accent: "#B83B28",
     swatches: [
-      { role: "Canvas", name: "Soft Clay", hex: "#E0E5EC" },
-      { role: "Ink", name: "Graphite Ink", hex: "#26303D" },
-      { role: "Primary", name: "Culture Primary", hex: "#15548A" },
-      { role: "Accent", name: "Culture Accent", hex: "#DF4B22" },
+      { role: "Canvas", name: "Cotton Washi", hex: "#F4F0E8" },
+      { role: "Ink", name: "Charcoal Ink", hex: "#191715" },
+      { role: "Primary", name: "Mineral Indigo", hex: "#1B4965" },
+      { role: "Accent", name: "Seal Vermilion", hex: "#B83B28" },
     ],
   },
 ];

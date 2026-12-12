@@ -179,10 +179,10 @@ export function WarmupCardDeck({
               phrase.phrase.trim().toLowerCase()
             );
 
-            const scale = 1 - depth * 0.036;
-            const yOffset = depth * 10;
-            const rotateZ = depth === 0 ? 0 : depth === 1 ? 1.15 : -1.25;
-            const opacity = depth === 0 ? 1 : depth === 1 ? 0.72 : 0.4;
+            const scale = 1 - depth * 0.032;
+            const yOffset = depth * 9;
+            const rotateZ = depth === 0 ? 0 : depth === 1 ? 0.9 : -1.0;
+            const opacity = depth === 0 ? 1 : depth === 1 ? 0.85 : 0.65;
 
             return (
               <motion.div
@@ -237,10 +237,16 @@ export function WarmupCardDeck({
                 onClick={!isFront ? () => stepCard(1) : undefined}
                 className={`${
                   isFront
-                    ? "relative cursor-grab active:cursor-grabbing parlo-shimmer-card"
+                    ? "relative cursor-grab active:cursor-grabbing"
                     : "absolute inset-0 cursor-pointer select-none"
-                } rounded-2xl border border-[var(--parlo-border)] bg-[var(--parlo-surface-solid)]/92 p-4 sm:p-5 parlo-card-tactile overflow-hidden`}
+                } rounded-2xl border border-[var(--parlo-border)] bg-[var(--parlo-surface-solid)] p-4 sm:p-5 parlo-card-tactile overflow-hidden`}
               >
+                <div
+                  className={
+                    isFront ? "opacity-100" : "opacity-0 pointer-events-none select-none"
+                  }
+                  aria-hidden={!isFront}
+                >
                 <div className="relative z-10 flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-serif-editorial text-xl sm:text-[23px] font-medium text-[var(--parlo-ink)] leading-snug">
@@ -333,6 +339,7 @@ export function WarmupCardDeck({
                     )}
                     {isSaved ? "Saved" : "Save"}
                   </button>
+                </div>
                 </div>
               </motion.div>
             );

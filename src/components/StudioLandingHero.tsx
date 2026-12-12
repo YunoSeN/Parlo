@@ -1,21 +1,27 @@
-import React, { useRef } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useReducedMotion,
-} from "motion/react";
-import { Box, Compass, PhoneOff, Volume2 } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowRight, PhoneOff, Volume2 } from "lucide-react";
 import { LANGUAGES } from "../data/catalog";
 import { speakWithBrowserTts } from "../lib/audio";
 import { CountryFontSpec, getCultureByLanguage } from "../lib/cultures";
+import {
+  DUR_EDITORIAL,
+  DUR_MICRO,
+  DUR_UI,
+  EASE_EDITORIAL,
+  getCultureCoordinates,
+  runViewTransition,
+  SPRING_TACTILE,
+} from "../lib/motion";
 import { CefrLevel, LanguageOption, Scenario } from "../types";
-import { CulturalMotifArt } from "./CulturalMotifArt";
+import { DepthPortalCanvas } from "./DepthPortalCanvas";
 import { EditorialTextReveal } from "./EditorialTextReveal";
-import { GlowingEdgeCard } from "./GlowingEdgeCard";
+import { GlowCtaButton } from "./GlowCtaButton";
 import { LanguageFlagBadge } from "./LanguageFlagBadge";
-import { RolodexWord } from "./RolodexWord";
+import {
+  IconAtlasCompass,
+  IconSpatialPortal,
+  IconStudioMic,
+} from "./ParloIcons";
 
 interface StudioLandingHeroProps {
   language: LanguageOption;
@@ -37,8 +43,8 @@ export function StudioLandingHero({
   scenario,
   isLive,
   isConnecting,
-  categoryFont,
   onSelectLanguage,
+  onStartSession,
   onEndSession,
   onOpenScenarios,
   onOpenSpatial,
@@ -46,23 +52,16 @@ export function StudioLandingHero({
   const locked = isLive || isConnecting;
   const prefersReducedMotion = useReducedMotion();
   const culture = getCultureByLanguage(language.code);
+  const coords = getCultureCoordinates(language.code);
 
-  const gridRef = useRef<HTMLDivElement | null>(null);
-  const gridX = useMotionValue(-200);
-  const gridY = useMotionValue(-200);
-  const gridSpotBg = useMotionTemplate`radial-gradient(220px circle at ${gridX}px ${gridY}px, color-mix(in srgb, var(--parlo-primary) 16%, transparent), transparent 72%)`;
-
-  const handleGridMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (prefersReducedMotion || e.pointerType === "touch") return;
-    const rect = gridRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    gridX.set(e.clientX - rect.left);
-    gridY.set(e.clientY - rect.top);
-  };
-
-  const handleGridLeave = () => {
-    gridX.set(-200);
-    gridY.set(-200);
+  const handleLanguagePick = (code: string) => {
+    if (code === language.code) return;
+    runViewTransition(() => {
+      onSelectLanguage(code);
+    }, {
+      reducedMotion: Boolean(prefersReducedMotion),
+      type: "culture",
+    });
   };
 
   // Compact single-line studio bar while a live voice conversation is active
@@ -71,22 +70,23 @@ export function StudioLandingHero({
       <motion.section
         initial={{ opacity: 0, y: -6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: DUR_UI, ease: EASE_EDITORIAL }}
         aria-label="Active session header"
         className="mb-5 pb-4 border-b border-[var(--parlo-border)] flex flex-wrap items-center justify-between gap-4"
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-xs font-mono tracking-wide text-[var(--parlo-accent)]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wide text-[var(--parlo-accent)]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--parlo-accent)] animate-pulse" />
             {isConnecting ? "CONNECTING" : "ON AIR"}
           </span>
           <span className="text-[var(--parlo-border)]" aria-hidden="true">
             /
           </span>
-          <p className="font-display text-lg font-semibold text-[var(--parlo-ink)]">
+          <p className="font-display text-lg font-medium text-[var(--parlo-ink)]">
             {scenario.title}
           </p>
           <span className="text-xs font-mono text-[var(--parlo-ink-muted)]">
-            {language.name} · CEFR {level} · {culture.atelierName}
+            {language.name} · CEFR {level} · {coords.sector}
           </span>
         </div>
 
@@ -94,8 +94,8 @@ export function StudioLandingHero({
           <span className="hidden sm:inline">Press M to mute · H for hints</span>
           <motion.button
             type="button"
-            whileHover={{ y: -1.5 }}
-            whileTap={{ scale: 0.96 }}
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
             onClick={onEndSession}
             className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-sans font-medium text-[var(--parlo-on-solid)] bg-[var(--parlo-ink)] hover:bg-[var(--parlo-primary)] rounded-lg transition-colors cursor-pointer"
           >
@@ -110,265 +110,291 @@ export function StudioLandingHero({
   return (
     <section
       aria-label="Parlo Voice Studio introduction"
-      className="relative mb-5 pb-5 border-b border-[var(--parlo-border)] grid grid-cols-1 lg:grid-cols-12 gap-5 items-center"
+      className="relative mb-6 pb-6 border-b border-[var(--parlo-border)] space-y-6"
     >
-      {/* Left: Masked Editorial Display Statement & Cultural Context */}
-      <div className="lg:col-span-7 space-y-3.5">
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-tech uppercase tracking-[0.18em] text-[var(--parlo-ink-muted)]"
-        >
-          <LanguageFlagBadge code={language.code} size="xs" />
-          <span className="text-[var(--parlo-primary)] font-semibold">
-            {culture.atelierName}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{culture.landmarkTag}</span>
-          {categoryFont && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="text-[var(--parlo-ink-secondary)]">
-                Type: {categoryFont.city}
-              </span>
-            </>
-          )}
-        </motion.div>
-
-        <h1
-          className="text-[32px] sm:text-[42px] lg:text-[50px] font-normal tracking-[-0.03em] text-[var(--parlo-ink)] leading-[1.06] sm:leading-[1.04] [text-wrap:balance]"
-          style={
-            categoryFont
-              ? {
-                  fontFamily: categoryFont.fontFamily,
-                  fontStyle: categoryFont.fontStyle,
-                  letterSpacing: categoryFont.letterSpacing,
-                }
-              : undefined
-          }
-        >
-          <EditorialTextReveal text="Speak naturally in" delay={0.04} />{" "}
-          <RolodexWord
-            words={LANGUAGES.map((l) => `${l.name}.`)}
-            className="italic font-medium text-[var(--parlo-primary)]"
-          />
-          <span className="block mt-1.5 font-sans not-italic text-sm sm:text-lg font-normal text-[var(--parlo-ink-muted)] tracking-[-0.01em] leading-snug">
-            Real voice, real rhythm, live written phrasing notes.
-          </span>
-        </h1>
-
-        {/* Authentic Cultural Proverb & Native Cadence Immersion Ribbon */}
-        <AnimatePresence mode="wait">
+      {/* Main Split Composition: Editorial Identity (Left) + Living 2.5D Depth Portal (Right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        {/* Left: Coordinate Eyebrow, Optical Serif Display, Proverb & Direct Entry Actions */}
+        <div className="lg:col-span-6 space-y-4">
           <motion.div
-            key={`proverb-${language.code}`}
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-xl rounded-xl border border-[var(--parlo-border)]/80 bg-[var(--parlo-surface)]/75 backdrop-blur-md px-3.5 py-2.5 flex items-center justify-between gap-3"
+            transition={{ duration: DUR_UI, ease: EASE_EDITORIAL }}
+            className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--parlo-ink-muted)]"
           >
-            <div className="min-w-0">
-              <p
-                className="text-sm sm:text-[15px] text-[var(--parlo-ink)] leading-snug truncate"
-                style={{ fontFamily: culture.displayFontFamily }}
+            <LanguageFlagBadge code={language.code} size="xs" />
+            <span className="text-[var(--parlo-primary)] font-semibold">
+              {culture.atelierName}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{coords.sector}</span>
+            <span aria-hidden="true" className="hidden sm:inline">
+              ·
+            </span>
+            <span className="hidden sm:inline tabular-nums">
+              {coords.lat} {coords.lon}
+            </span>
+          </motion.div>
+
+          {/* Clean Optical Serif Headline — strictly reflects the active language */}
+          <h1 className="font-serif-editorial text-[36px] sm:text-[46px] lg:text-[54px] font-normal tracking-[-0.03em] text-[var(--parlo-ink)] leading-[1.04] [text-wrap:balance]">
+            <EditorialTextReveal text="Speak naturally in" delay={0.03} />{" "}
+            <span className="inline-block overflow-hidden align-bottom pb-[0.06em] -mb-[0.06em]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={language.code}
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: "0.42em" }
+                  }
+                  animate={{ opacity: 1, y: "0em" }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: "-0.42em" }
+                  }
+                  transition={{ duration: DUR_UI, ease: EASE_EDITORIAL }}
+                  className="inline-block italic font-medium text-[var(--parlo-primary)]"
+                >
+                  {language.name}.
+                </motion.span>
+              </AnimatePresence>
+            </span>
+            <span className="block mt-2 font-sans not-italic text-sm sm:text-base font-normal text-[var(--parlo-ink-secondary)] tracking-[-0.01em] leading-relaxed max-w-lg">
+              Step into a real place, speak aloud with a native partner, and receive quiet phrasing guidance without breaking rhythm.
+            </span>
+          </h1>
+
+          {/* Authentic Cultural Proverb Pull-Quote */}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={`proverb-${language.code}`}
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={{ duration: DUR_UI, ease: EASE_EDITORIAL }}
+              className="max-w-lg pl-3.5 border-l-2 border-[var(--parlo-primary)]/60 py-1 flex items-center justify-between gap-3"
+            >
+              <div className="min-w-0">
+                <p
+                  className="text-base sm:text-[17px] text-[var(--parlo-ink)] leading-snug truncate"
+                  style={{ fontFamily: culture.displayFontFamily }}
+                >
+                  “{culture.culturalProverb}”
+                </p>
+                <p className="mt-0.5 text-xs text-[var(--parlo-ink-muted)] truncate">
+                  {culture.culturalProverbMeaning} · {culture.greeting}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  speakWithBrowserTts(
+                    culture.culturalProverb,
+                    language.speechLocale
+                  )
+                }
+                title={`Hear ${language.name} proverb`}
+                className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--parlo-border)] bg-[var(--parlo-surface-solid)] hover:border-[var(--parlo-primary)] text-xs font-medium text-[var(--parlo-ink-secondary)] hover:text-[var(--parlo-primary)] transition-colors shrink-0 cursor-pointer"
               >
-                “{culture.culturalProverb}”
-              </p>
-              <p className="mt-0.5 text-xs text-[var(--parlo-ink-muted)] truncate">
-                {culture.culturalProverbMeaning} · {culture.cityLine}
-              </p>
-            </div>
+                <Volume2
+                  className="w-3.5 h-3.5 text-[var(--parlo-primary)]"
+                  aria-hidden="true"
+                />
+                <span>Hear</span>
+              </button>
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Direct Entry Actions — 1 click into Voice or 3D Spatial Room */}
+          <div className="pt-1 flex flex-wrap items-center gap-2.5">
+            {onStartSession && (
+              <GlowCtaButton
+                onClick={onStartSession}
+                leadingIcon={<IconStudioMic className="w-4 h-4" />}
+              >
+                Start Speaking
+              </GlowCtaButton>
+            )}
+
             <button
               type="button"
               onClick={() =>
-                speakWithBrowserTts(
-                  culture.culturalProverb,
-                  language.speechLocale
-                )
+                runViewTransition(onOpenSpatial, {
+                  reducedMotion: Boolean(prefersReducedMotion),
+                  type: "portal",
+                })
               }
-              title={`Hear ${language.name} proverb`}
-              className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--parlo-border)] bg-[var(--parlo-canvas)]/80 hover:border-[var(--parlo-primary)] text-xs font-medium text-[var(--parlo-ink-secondary)] hover:text-[var(--parlo-primary)] transition-colors shrink-0 cursor-pointer"
+              className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--parlo-ink)] bg-[var(--parlo-surface-solid)] border border-[var(--parlo-border)] hover:border-[var(--parlo-primary)] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Volume2 className="w-3.5 h-3.5 text-[var(--parlo-primary)]" aria-hidden="true" />
-              <span className="hidden sm:inline">Hear</span>
+              <IconSpatialPortal className="w-4 h-4 text-[var(--parlo-primary)]" />
+              <span>3D Room</span>
             </button>
-          </motion.div>
-        </AnimatePresence>
 
-        {/* Quiet Secondary Context Actions (Primary Start Speaking CTA lives in the Acoustic Stage below) */}
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--parlo-ink-secondary)]">
-          <span>
-            Ready in{" "}
-            <strong className="font-semibold text-[var(--parlo-ink)]">
-              {scenario.title}
-            </strong>{" "}
-            with {scenario.partnerName} ({level})
-          </span>
-          <span className="text-[var(--parlo-border)]" aria-hidden="true">
-            ·
-          </span>
-          <button
-            type="button"
-            onClick={onOpenScenarios}
-            className="inline-flex items-center gap-1.5 font-medium text-[var(--parlo-primary)] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
-          >
-            <Compass className="w-3.5 h-3.5" aria-hidden="true" />
-            Change Scenario
-          </button>
-          <span className="text-[var(--parlo-border)]" aria-hidden="true">
-            ·
-          </span>
-          <button
-            type="button"
-            onClick={onOpenSpatial}
-            className="inline-flex items-center gap-1.5 font-medium text-[var(--parlo-ink-secondary)] hover:text-[var(--parlo-ink)] cursor-pointer whitespace-nowrap group"
-          >
-            <Box
-              className="w-3.5 h-3.5 text-[var(--parlo-primary)] transition-transform duration-300 group-hover:rotate-12"
-              aria-hidden="true"
-            />
-            3D Rooms
-          </button>
+            <button
+              type="button"
+              onClick={onOpenScenarios}
+              className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[var(--parlo-ink-secondary)] hover:text-[var(--parlo-ink)] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <IconAtlasCompass className="w-4 h-4 text-[var(--parlo-primary)]" />
+              <span>All Scenes</span>
+            </button>
+          </div>
         </div>
+
+        {/* Right: WebGL 2.5D Depth-Map Cinema Portal */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: DUR_EDITORIAL, delay: 0.06, ease: EASE_EDITORIAL }}
+          className="lg:col-span-6"
+        >
+          <div
+            style={{ viewTransitionName: "parlo-portal" }}
+            className="group relative aspect-[4/3] w-full rounded-2xl overflow-hidden border border-[var(--parlo-border)] parlo-editorial-frame bg-[#0b0a09]"
+          >
+            <DepthPortalCanvas
+              imageUrl={scenario.imageUrl}
+              depthMapUrl={scenario.depthMapUrl}
+              alt={`${scenario.title} in ${scenario.city}`}
+              title={scenario.title}
+              fallbackGradient={scenario.fallbackGradient}
+              className="w-full h-full"
+              scrim
+            />
+
+            {/* Top-left minimal scene plate */}
+            <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0b0a09]/72 backdrop-blur-md border border-white/12 font-mono text-[10px] uppercase tracking-[0.14em] text-[#f3efe7]/90">
+                <span
+                  className="w-1.5 h-1.5 rounded-full"
+                  style={{ backgroundColor: "var(--parlo-primary)" }}
+                />
+                {scenario.city} · CEFR {level}
+              </span>
+
+              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md bg-[#0b0a09]/68 backdrop-blur-md border border-white/10 font-mono text-[10px] tracking-wider text-[#f3efe7]/75">
+                {culture.waveformName}
+              </span>
+            </div>
+
+            {/* Bottom portal destination caption + 3D entry trigger */}
+            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3efe7]/70">
+                  Partner: {scenario.partnerName} · {scenario.partnerRole}
+                </p>
+                <p className="mt-0.5 font-serif-editorial text-lg sm:text-xl font-medium text-[#f3efe7] leading-tight truncate">
+                  {scenario.title}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  runViewTransition(onOpenSpatial, {
+                    reducedMotion: Boolean(prefersReducedMotion),
+                    type: "portal",
+                  })
+                }
+                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f3efe7]/92 hover:bg-[#ffffff] text-[#0b0a09] text-xs font-semibold transition-colors cursor-pointer shadow-sm"
+              >
+                <span>Enter 3D</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </button>
+            </div>
+          </div>
+        </motion.div>
       </div>
 
-      {/* Right: Animated Cultural Medallion + Tactile 8-Language Selector Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 18, rotateX: 4 }}
-        animate={{ opacity: 1, y: 0, rotateX: 0 }}
-        transition={{ duration: 0.48, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-        className="lg:col-span-5"
+      {/* Language Meridian Scrubber — Calibrated Architectural Selector */}
+      <div
+        className="rounded-xl border border-[var(--parlo-border)] bg-[var(--parlo-surface-solid)] p-2 sm:p-2.5 parlo-editorial-frame"
+        role="radiogroup"
+        aria-label="Choose practice language"
       >
-        <GlowingEdgeCard introSweep contentClassName="relative overflow-hidden p-4 sm:p-5">
-          {/* Subtle CSS-masked cultural architectural pattern */}
-          <div
-            aria-hidden="true"
-            data-culture={language.code}
-            className="parlo-motif-overlay parlo-motif-corner"
-          />
+        <div className="flex items-center justify-between gap-3 px-2 pb-2 mb-2 border-b border-[var(--parlo-border)]/70">
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--parlo-ink-muted)]">
+            Language Meridian · 08 Ateliers
+          </span>
+          <span className="font-mono text-[10px] text-[var(--parlo-ink-muted)] hidden sm:inline">
+            Select to shift portal, palette &amp; cultural cadence
+          </span>
+        </div>
 
-          {/* Animated Cultural Emblem Artwork + Country-Font Greeting Header */}
-          <div className="relative z-10 flex items-center gap-3.5 pb-3.5 mb-3.5 border-b border-[var(--parlo-border)]/75">
-            <CulturalMotifArt
-              languageCode={language.code}
-              variant="medallion"
-              className="w-16 h-16"
-            />
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5">
+          {LANGUAGES.map((lang) => {
+            const selected = lang.code === language.code;
+            const langCulture = getCultureByLanguage(lang.code);
+            return (
+              <motion.button
+                key={lang.code}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+                transition={SPRING_TACTILE}
+                onClick={() => handleLanguagePick(lang.code)}
+                className={`relative flex flex-col justify-between gap-1.5 px-3 py-2 rounded-lg border text-left transition-colors cursor-pointer ${
+                  selected
+                    ? "border-[var(--parlo-primary)]/70 text-[var(--parlo-ink)]"
+                    : "border-transparent bg-[var(--parlo-surface)] hover:border-[var(--parlo-border)] text-[var(--parlo-ink-secondary)] hover:text-[var(--parlo-ink)]"
+                }`}
+              >
+                {selected && (
+                  <motion.span
+                    layoutId="parlo-meridian-active"
+                    transition={{ duration: DUR_MICRO, ease: EASE_EDITORIAL }}
+                    className="absolute inset-0 rounded-lg bg-[var(--parlo-primary-soft)] border border-[var(--parlo-primary)]/45"
+                  />
+                )}
 
-            <div className="min-w-0 flex-1">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={language.code}
-                  initial={
-                    prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }
-                  }
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={
-                    prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -5 }
-                  }
-                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <p
-                      className="text-2xl font-semibold text-[var(--parlo-ink)] leading-tight truncate"
-                      style={{ fontFamily: culture.displayFontFamily }}
-                    >
-                      {culture.greeting}
-                    </p>
-                    <span className="inline-flex items-center gap-1.5 font-tech uppercase tracking-[0.16em] text-[10px] text-[var(--parlo-primary)] font-semibold shrink-0">
-                      <LanguageFlagBadge code={language.code} size="xs" />
-                      {language.name}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-xs text-[var(--parlo-ink-secondary)] truncate">
-                    {culture.atelierName}{" "}
-                    <span className="text-[var(--parlo-ink-muted)]" aria-hidden="true">
-                      ·
-                    </span>{" "}
-                    <span className="text-[var(--parlo-ink-muted)]">
-                      {culture.cityLine}
-                    </span>
-                  </p>
-                  <p className="mt-0.5 text-[11px] font-mono text-[var(--parlo-ink-muted)] truncate">
-                    {culture.waveformName} · {culture.patternName}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* Recessed Bento Tray with Shared Cursor Spotlight & Circular Flags */}
-          <div
-            ref={gridRef}
-            onPointerMove={handleGridMove}
-            onPointerLeave={handleGridLeave}
-            className="relative p-1.5 rounded-xl bg-[var(--parlo-canvas)]/80 parlo-well-recessed overflow-hidden"
-          >
-            {!prefersReducedMotion && (
-              <motion.div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-[inherit] z-0"
-                style={{ background: gridSpotBg }}
-              />
-            )}
-
-            <div
-              className="relative z-10 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-1.5"
-              role="radiogroup"
-              aria-label="Choose practice language"
-            >
-              {LANGUAGES.map((lang) => {
-                const selected = lang.code === language.code;
-                return (
-                  <motion.button
-                    key={lang.code}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    whileHover={{ y: -1.5 }}
-                    whileTap={{ scaleX: 1.02, scaleY: 0.95 }}
-                    transition={{ type: "spring", stiffness: 520, damping: 24 }}
-                    onClick={() => onSelectLanguage(lang.code)}
-                    className={`relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                <div className="relative z-10 flex items-center justify-between gap-2 w-full">
+                  <LanguageFlagBadge code={lang.code} size="xs" />
+                  <span
+                    className={`font-mono text-[10px] uppercase tabular-nums ${
                       selected
-                        ? "border-[var(--parlo-primary)] text-[var(--parlo-ink)]"
-                        : "bg-[var(--parlo-surface)]/85 border-[var(--parlo-border)]/80 text-[var(--parlo-ink-secondary)] hover:border-[var(--parlo-ink-muted)] hover:bg-[var(--parlo-surface)]"
+                        ? "text-[var(--parlo-primary)] font-semibold"
+                        : "text-[var(--parlo-ink-muted)]"
                     }`}
                   >
-                    {selected && (
-                      <motion.span
-                        layoutId="parlo-hero-lang-active"
-                        transition={{
-                          type: "spring",
-                          stiffness: 440,
-                          damping: 30,
-                        }}
-                        className="absolute inset-0 rounded-[11px] bg-[var(--parlo-surface-solid)] parlo-keycap-thumb"
-                      />
-                    )}
-                    <span className="relative z-10 inline-flex items-center gap-2 min-w-0">
-                      <LanguageFlagBadge code={lang.code} size="sm" />
-                      <span className="text-xs font-medium truncate">
-                        {lang.nativeName}
-                      </span>
-                    </span>
+                    {lang.code}
+                  </span>
+                </div>
+
+                <div className="relative z-10 min-w-0">
+                  <p className="text-xs font-semibold truncate">
+                    {lang.nativeName}
+                  </p>
+                  <p className="text-[10px] text-[var(--parlo-ink-muted)] truncate">
+                    {langCulture.atelierName}
+                  </p>
+                </div>
+
+                {/* Calibrated tick-mark prosody signature */}
+                <div
+                  aria-hidden="true"
+                  className="relative z-10 flex items-end gap-[2px] h-2 pt-0.5"
+                >
+                  {langCulture.prosodyContour.slice(0, 7).map((val, idx) => (
                     <span
-                      className={`relative z-10 font-mono text-[10px] uppercase shrink-0 ${
-                        selected
-                          ? "text-[var(--parlo-primary)] font-semibold"
-                          : "text-[var(--parlo-ink-muted)]"
-                      }`}
-                    >
-                      {lang.code}
-                    </span>
-                  </motion.button>
-                );
-              })}
-            </div>
-          </div>
-        </GlowingEdgeCard>
-      </motion.div>
+                      key={idx}
+                      className="flex-1 rounded-full transition-colors"
+                      style={{
+                        height: `${Math.max(25, Math.round(val * 100))}%`,
+                        backgroundColor: selected
+                          ? "var(--parlo-primary)"
+                          : "var(--parlo-border)",
+                      }}
+                    />
+                  ))}
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+      </div>
     </section>
   );
 }

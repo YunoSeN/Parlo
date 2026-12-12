@@ -623,6 +623,68 @@ export function buildTokyoCounterDiorama(maxAnisotropy: number): BuiltDiorama {
   studioFloor.position.y = -0.74;
   studioFloor.receiveShadow = true;
   counterGroup.add(studioFloor);
+
+  // Architectural Shimokitazawa Kumiko Cedar Screen, Shoji Glow & Noren Curtain
+  const tokyoBackdrop = new THREE.Group();
+  const kumikoWallMat = new THREE.MeshStandardMaterial({
+    color: 0x261a12,
+    roughness: 0.88,
+    metalness: 0.02,
+  });
+  const tokyoBackWall = new THREE.Mesh(
+    new THREE.BoxGeometry(7.6, 3.8, 0.14),
+    kumikoWallMat
+  );
+  tokyoBackWall.position.set(0, 1.15, -2.2);
+  tokyoBackdrop.add(tokyoBackWall);
+
+  const shojiGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xffdfad,
+    emissive: 0xffb357,
+    emissiveIntensity: 0.34,
+    roughness: 0.65,
+    metalness: 0.0,
+  });
+  const shojiPanel = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 2.2, 0.05),
+    shojiGlowMat
+  );
+  shojiPanel.position.set(0, 1.25, -2.11);
+  tokyoBackdrop.add(shojiPanel);
+
+  for (let i = -4; i <= 4; i++) {
+    const slat = new THREE.Mesh(
+      new THREE.BoxGeometry(0.05, 2.24, 0.08),
+      cedarDarkMat
+    );
+    slat.position.set(i * 0.38, 1.25, -2.08);
+    tokyoBackdrop.add(slat);
+  }
+  for (let j = 0; j < 3; j++) {
+    const cross = new THREE.Mesh(
+      new THREE.BoxGeometry(3.24, 0.045, 0.08),
+      cedarDarkMat
+    );
+    cross.position.set(0, 0.5 + j * 0.65, -2.08);
+    tokyoBackdrop.add(cross);
+  }
+
+  // Indigo Noren valance panels overhead
+  const norenMat = new THREE.MeshStandardMaterial({
+    color: 0x1c2b45,
+    roughness: 0.9,
+    metalness: 0.02,
+  });
+  for (let k = -1; k <= 1; k++) {
+    const cloth = new THREE.Mesh(
+      new THREE.BoxGeometry(1.02, 0.62, 0.03),
+      norenMat
+    );
+    cloth.position.set(k * 1.1, 2.55, -2.02);
+    tokyoBackdrop.add(cloth);
+  }
+  counterGroup.add(tokyoBackdrop);
+
   root.add(counterGroup);
 
   // --- 1. Steaming Ramen Donburi (8 composite parts) ---
@@ -1192,6 +1254,79 @@ export function buildParisBookshopDiorama(maxAnisotropy: number): BuiltDiorama {
   studioFloor.position.y = -0.74;
   studioFloor.receiveShadow = true;
   deskGroup.add(studioFloor);
+
+  // Architectural Left Bank Haussmann Window & Walnut Bookcase Columns
+  const parisBackdrop = new THREE.Group();
+  const parisWallMat = new THREE.MeshStandardMaterial({
+    color: 0x1d2330,
+    roughness: 0.9,
+    metalness: 0.04,
+  });
+  const parisBackWall = new THREE.Mesh(
+    new THREE.BoxGeometry(7.8, 3.9, 0.14),
+    parisWallMat
+  );
+  parisBackWall.position.set(0, 1.2, -2.28);
+  parisBackdrop.add(parisBackWall);
+
+  const twilightGlassMat = new THREE.MeshStandardMaterial({
+    color: 0xcbd9f0,
+    emissive: 0x7c97c9,
+    emissiveIntensity: 0.28,
+    roughness: 0.3,
+    metalness: 0.08,
+  });
+  const frenchWindow = new THREE.Mesh(
+    new THREE.BoxGeometry(2.3, 2.55, 0.05),
+    twilightGlassMat
+  );
+  frenchWindow.position.set(0, 1.45, -2.19);
+  parisBackdrop.add(frenchWindow);
+
+  for (const xPos of [-1.15, 0, 1.15]) {
+    const vBar = new THREE.Mesh(
+      new THREE.BoxGeometry(0.06, 2.6, 0.09),
+      walnutMat
+    );
+    vBar.position.set(xPos, 1.45, -2.15);
+    parisBackdrop.add(vBar);
+  }
+  for (const yPos of [0.75, 1.45, 2.15]) {
+    const hBar = new THREE.Mesh(
+      new THREE.BoxGeometry(2.34, 0.05, 0.09),
+      walnutMat
+    );
+    hBar.position.set(0, yPos, -2.15);
+    parisBackdrop.add(hBar);
+  }
+
+  // Flanking bookcase pillars with subtle warm-toned spines
+  const spineColors = [0x6c2d2c, 0x26413c, 0x7f5a38, 0x2a3652];
+  for (const side of [-2.05, 2.05]) {
+    const shelfCol = new THREE.Mesh(
+      new THREE.BoxGeometry(1.15, 2.7, 0.34),
+      walnutMat
+    );
+    shelfCol.position.set(side, 1.35, -2.08);
+    parisBackdrop.add(shelfCol);
+
+    for (let row = 0; row < 2; row++) {
+      for (let b = 0; b < 5; b++) {
+        const bookMat = new THREE.MeshStandardMaterial({
+          color: spineColors[(row + b) % spineColors.length],
+          roughness: 0.8,
+        });
+        const book = new THREE.Mesh(
+          new THREE.BoxGeometry(0.14, 0.36 + (b % 2) * 0.05, 0.24),
+          bookMat
+        );
+        book.position.set(side - 0.34 + b * 0.17, 0.85 + row * 0.85, -1.94);
+        parisBackdrop.add(book);
+      }
+    }
+  }
+
+  deskGroup.add(parisBackdrop);
   root.add(deskGroup);
 
   // --- 1. Stack of 3 Linen-Bound Novels (7 composite parts) ---

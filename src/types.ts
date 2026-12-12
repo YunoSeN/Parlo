@@ -43,6 +43,7 @@ export interface Scenario {
   partnerRole: string;
   defaultVoice: VoiceName;
   imageUrl?: string;
+  depthMapUrl?: string;
   fallbackGradient: string;
   summary: string;
   promptContext: string;

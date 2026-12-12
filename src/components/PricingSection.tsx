@@ -16,7 +16,6 @@ import { GlowCtaButton } from "./GlowCtaButton";
 import { GlowingEdgeCard } from "./GlowingEdgeCard";
 import { LanguageFlagBadge } from "./LanguageFlagBadge";
 import { OdometerNumber } from "./OdometerNumber";
-import { RolodexWord } from "./RolodexWord";
 import { TiltCard3D } from "./TiltCard3D";
 
 type BillingCycle = "annual" | "monthly";
@@ -190,38 +189,13 @@ export function PricingSection({
               {activeCulture.atelierName}
             </span>
             <span aria-hidden="true">·</span>
-            <span>Membership & Studio Plans</span>
-            {categoryFont && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="text-[var(--parlo-ink-secondary)]">
-                  Type: {categoryFont.city}
-                </span>
-              </>
-            )}
+            <span>Membership &amp; Studio Plans</span>
           </p>
-          <h1
-            className="mt-2.5 text-3xl sm:text-5xl font-medium tracking-[-0.025em] leading-[1.08] text-[var(--parlo-ink)]"
-            style={
-              categoryFont
-                ? {
-                    fontFamily: categoryFont.fontFamily,
-                    fontStyle: categoryFont.fontStyle,
-                    letterSpacing: categoryFont.letterSpacing,
-                  }
-                : undefined
-            }
-          >
+          <h1 className="mt-2.5 font-serif-editorial text-3xl sm:text-5xl font-medium tracking-[-0.025em] leading-[1.08] text-[var(--parlo-ink)]">
             <EditorialTextReveal text="Invest in" delay={0.03} />{" "}
-            <RolodexWord
-              words={[
-                "real spoken fluency",
-                "daily speaking rhythm",
-                "natural phrasing",
-                "calm confidence",
-              ]}
-              className="italic text-[var(--parlo-primary)]"
-            />
+            <span className="italic text-[var(--parlo-primary)]">
+              real spoken fluency.
+            </span>
           </h1>
           <p className="mt-2 text-base text-[var(--parlo-ink-secondary)] max-w-2xl leading-relaxed">
             Transparent categories matched to how you practice—start free to build a daily streak, unlock unlimited live voice coaching, or run structured language cohorts.

@@ -244,25 +244,8 @@ export function PhrasebookView({
             <span>{activeCulture.landmarkTag}</span>
             <span aria-hidden="true">·</span>
             <span>{phrases.length} saved expressions</span>
-            {categoryFont && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>Type: {categoryFont.city}</span>
-              </>
-            )}
           </div>
-          <h1
-            className="mt-2.5 font-serif-editorial text-3xl sm:text-5xl font-medium tracking-[-0.025em] leading-[1.08] text-[var(--parlo-ink)]"
-            style={
-              categoryFont
-                ? {
-                    fontFamily: categoryFont.fontFamily,
-                    fontStyle: categoryFont.fontStyle,
-                    letterSpacing: categoryFont.letterSpacing,
-                  }
-                : undefined
-            }
-          >
+          <h1 className="mt-2.5 font-serif-editorial text-3xl sm:text-5xl font-medium tracking-[-0.025em] leading-[1.08] text-[var(--parlo-ink)]">
             <EditorialTextReveal text="Phrasebook." />{" "}
             <span className="italic font-normal text-[var(--parlo-ink-muted)]">
               Remember how natives really say it.

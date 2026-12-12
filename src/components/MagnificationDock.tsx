@@ -43,11 +43,17 @@ interface DockDestination {
   iconId: DockIconId;
 }
 
-const PRIMARY_DESTINATIONS: DockDestination[] = [
-  { id: "studio", label: "Practice", shortcut: "1", iconId: "studio" },
-  { id: "scenarios", label: "Scenarios", shortcut: "2", iconId: "scenarios" },
-  { id: "phrasebook", label: "Words", shortcut: "3", iconId: "phrasebook" },
-  { id: "review", label: "Progress", shortcut: "4", iconId: "review" },
+const PRIMARY_DESTINATIONS: {
+  id: AppView;
+  label: string;
+  sublabel: string;
+  shortcut: string;
+  iconId: DockIconId;
+}[] = [
+  { id: "studio", label: "Practice", sublabel: "Voice Studio", shortcut: "1", iconId: "studio" },
+  { id: "scenarios", label: "Scenarios", sublabel: "All Scenes", shortcut: "2", iconId: "scenarios" },
+  { id: "phrasebook", label: "Words", sublabel: "Phrasebook", shortcut: "3", iconId: "phrasebook" },
+  { id: "review", label: "Progress", sublabel: "Debriefs", shortcut: "4", iconId: "review" },
 ];
 
 // Compact, refined desktop macOS dock dimensions
@@ -400,15 +406,13 @@ export function MagnificationDock({
 
           {/* Core 4 Learning Loop Views: Practice · Scenarios · Words · Progress */}
           {PRIMARY_DESTINATIONS.map((dest) => {
-            const catFont = categoryFonts[dest.id];
             return (
               <DockIconTile
                 key={dest.id}
                 mouseX={mouseX}
                 label={dest.label}
-                sublabel={catFont?.city}
+                sublabel={dest.sublabel}
                 shortcut={dest.shortcut}
-                countryFont={catFont}
                 active={activeView === dest.id}
                 badgeCount={dest.id === "phrasebook" ? savedPhrasesCount : undefined}
                 livePulse={dest.id === "studio" && isSessionActive}
@@ -808,7 +812,7 @@ export function MagnificationDock({
                             {isDarkTheme ? "Light Mode" : "Dark Mode"}
                           </p>
                           <p className="text-[10px] text-[var(--parlo-ink-muted)] truncate">
-                            {isDarkTheme ? "Soft Ceramic" : "Obsidian Glass"}
+                            {isDarkTheme ? "Archival Paper" : "Nocturne Salon"}
                           </p>
                         </div>
                       </button>
@@ -819,7 +823,7 @@ export function MagnificationDock({
                         type="button"
                         onClick={() => {
                           setMobileMenuOpen(false);
-                          onOpenOnboarding();
+                          window.setTimeout(() => onOpenOnboarding(), 150);
                         }}
                         className="min-h-[52px] px-3 py-2.5 rounded-xl border border-[var(--parlo-border)] bg-[var(--parlo-surface)] text-[var(--parlo-ink)] flex items-center gap-2.5 text-left cursor-pointer"
                       >
