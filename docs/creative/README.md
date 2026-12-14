@@ -41,5 +41,6 @@ Always start with these eight questions:
 ## Directory Index
 
 - [precedents.md](./precedents.md) — Verified analysis of 19+ live digital, 3D, typographic, narrative, and data-humanist precedents (`unknown` marked explicitly where unverified).
+- [language-platforms/README.md](./language-platforms/README.md) — Permanent competitive UI/UX, grid, typography, color, asset pipeline, and CSS/JS motion audit across 8 subscription language platforms (`duolingo`, `speak`, `drops`, `memrise`, `babbel`, `busuu`, `preply`, `pimsleur`) with `24` saved desktop captures.
 - [concept-exploration.md](./concept-exploration.md) — 32 distinct cross-disciplinary concepts → Top 8 evaluation → Top 3 deep specs (**Cadence Folio**, **Aperture Collage**, **The Folded Phrasebook**).
 - [experiments/cadence-folio.md](./experiments/cadence-folio.md) — Complete dossier, technical architecture, live browser QA critique, refinements, and integration lessons for the **Cadence Folio** prototype.

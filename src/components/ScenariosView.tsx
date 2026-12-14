@@ -174,7 +174,7 @@ export function ScenariosView({
         <button
           type="button"
           onClick={() => setShowBuilder((prev) => !prev)}
-          className="relative z-10 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-[var(--parlo-on-solid)] bg-[var(--parlo-ink)] hover:bg-[var(--parlo-primary)] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--parlo-primary)]"
+          className="parlo-keycap-surface relative z-10 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-[var(--parlo-ink)] bg-[var(--parlo-canvas)] border border-[var(--parlo-border)] hover:border-[var(--parlo-primary)] hover:text-[var(--parlo-primary)] rounded-xl whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--parlo-primary)]"
         >
           {showBuilder ? (
             <>
@@ -246,10 +246,10 @@ export function ScenariosView({
                     type: "portal",
                   })
                 }
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--parlo-on-solid)] bg-[var(--parlo-primary)] hover:bg-[var(--parlo-primary-hover)] rounded-xl transition-colors cursor-pointer"
+                className="parlo-keycap-cta group/cta inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--parlo-on-solid)] bg-[var(--parlo-primary)] hover:bg-[var(--parlo-primary-hover)] rounded-xl cursor-pointer"
               >
                 <span>Enter Scene</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -635,7 +635,7 @@ export function ScenariosView({
                 className="h-full"
               >
                 <div
-                  className={`group h-full flex flex-col bg-[var(--parlo-surface-solid)] border rounded-2xl overflow-hidden parlo-editorial-frame transition-colors ${
+                  className={`group h-full flex flex-col bg-[var(--parlo-surface-solid)] border rounded-xl overflow-hidden parlo-editorial-frame transition-colors duration-200 ${
                     isActive
                       ? "border-[var(--parlo-primary)] ring-1 ring-[var(--parlo-primary)]/25"
                       : matchesActiveLanguage
@@ -644,7 +644,7 @@ export function ScenariosView({
                   }`}
                 >
                   <div className="aspect-[4/3] w-full overflow-hidden">
-                    <div className="w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                    <div className="w-full h-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]">
                       <ScenarioImage
                         src={scenario.imageUrl}
                         alt={`${scenario.title} in ${scenario.city}`}
@@ -715,10 +715,10 @@ export function ScenariosView({
                             type: "portal",
                           })
                         }
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer ${
                           isActive
-                            ? "bg-[var(--parlo-primary)] text-[var(--parlo-on-solid)] hover:bg-[var(--parlo-primary-hover)]"
-                            : "bg-[var(--parlo-ink)] text-[var(--parlo-on-solid)] hover:bg-[var(--parlo-primary)]"
+                            ? "parlo-keycap-cta bg-[var(--parlo-primary)] text-[var(--parlo-on-solid)] hover:bg-[var(--parlo-primary-hover)]"
+                            : "parlo-keycap-surface bg-[var(--parlo-canvas)] border border-[var(--parlo-border)] text-[var(--parlo-ink)] hover:border-[var(--parlo-primary)] hover:text-[var(--parlo-primary)]"
                         }`}
                       >
                         {isActive ? "Active" : "Practice"}

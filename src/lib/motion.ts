@@ -12,10 +12,27 @@ export const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 export const EASE_PORTAL = [0.16, 1, 0.3, 1] as const;
 export const EASE_SNAP = [0.2, 0, 0, 1] as const;
 
+export const DUR_PRESS = 0.12;
 export const DUR_MICRO = 0.16;
+export const DUR_HOVER = 0.2;
 export const DUR_UI = 0.28;
+export const DUR_CHOREO = 0.3;
+export const DUR_DELIBERATE = 0.42;
 export const DUR_EDITORIAL = 0.48;
 export const DUR_PORTAL = 0.62;
+
+export const STAGGER_TRACK = {
+  portal: 0,
+  plate: 0.06,
+  copy: 0.12,
+} as const;
+
+export const SPRING_LOGO_MORPH = {
+  type: "spring" as const,
+  stiffness: 420,
+  damping: 20,
+  mass: 0.55,
+};
 
 export const SPRING_TACTILE = {
   type: "spring" as const,

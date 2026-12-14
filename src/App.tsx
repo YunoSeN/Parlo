@@ -189,6 +189,7 @@ export default function App() {
   const [importingGuestData, setImportingGuestData] = useState<boolean>(false);
   // Non-blocking first visit: land directly in the Atelier Portal & Studio; Setup Guide stays accessible anytime
   const [onboardingOpen, setOnboardingOpen] = useState<boolean>(false);
+  const [scrolledPastHero, setScrolledPastHero] = useState<boolean>(false);
   const [experimentOpen, setExperimentOpen] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     return new URLSearchParams(window.location.search).get("experiment") === "cadence-folio";
@@ -243,6 +244,17 @@ export default function App() {
     return () => {
       ambientEngine.muteAll();
     };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onScroll = () => {
+      const next = window.scrollY > 360;
+      setScrolledPastHero((prev) => (prev === next ? prev : next));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const handleToggleSoundPanel = useCallback(() => {
@@ -1415,7 +1427,7 @@ export default function App() {
                   End
                   <span className="hidden sm:inline"> Session</span>
                 </motion.button>
-              ) : activeView !== "studio" ? (
+              ) : activeView !== "studio" || scrolledPastHero ? (
                 <motion.button
                   key="header-start-practice"
                   type="button"
@@ -1423,13 +1435,13 @@ export default function App() {
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.92, y: -4 }}
                   whileHover={{ y: -1.5 }}
-                  whileTap={{ scale: 0.97 }}
+                  whileTap={{ y: 1.5, scale: 0.98 }}
                   transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                   onClick={handleStartPractice}
-                  className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-[var(--parlo-on-solid)] bg-[var(--parlo-primary)] hover:bg-[var(--parlo-primary-hover)] rounded-lg shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--parlo-primary)]"
+                  className="parlo-keycap-cta px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-[var(--parlo-on-solid)] bg-[var(--parlo-primary)] hover:bg-[var(--parlo-primary-hover)] rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--parlo-primary)]"
                 >
-                  <span className="sm:hidden">Practice</span>
-                  <span className="hidden sm:inline">Start Practice</span>
+                  <span className="sm:hidden">Speak</span>
+                  <span className="hidden sm:inline">Start Speaking</span>
                 </motion.button>
               ) : null}
             </AnimatePresence>

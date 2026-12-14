@@ -1,6 +1,6 @@
 import React from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { SPRING_TACTILE } from "../lib/motion";
+import { DUR_PRESS, SPRING_TACTILE } from "../lib/motion";
 
 export interface GlowCtaButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -13,7 +13,7 @@ export interface GlowCtaButtonProps
 
 /**
  * GlowCtaButton — Tactile Architectural Primary CTA
- * Clean pigment fill, crisp letterpress press depth, and dual-arrow glide.
+ * Crisp pigment fill, 120ms keycap bottom-lip press depth, and dual-arrow glide.
  */
 export function GlowCtaButton({
   variant = "primary",
@@ -40,10 +40,14 @@ export function GlowCtaButton({
       disabled={disabled}
       onClick={onClick}
       style={style}
-      whileHover={disabled || prefersReducedMotion ? undefined : { y: -1 }}
-      whileTap={disabled || prefersReducedMotion ? undefined : { y: 1.5, scale: 0.985 }}
+      whileHover={disabled || prefersReducedMotion ? undefined : { y: -1.5 }}
+      whileTap={
+        disabled || prefersReducedMotion
+          ? undefined
+          : { y: 2, scale: 0.99, transition: { duration: DUR_PRESS } }
+      }
       transition={SPRING_TACTILE}
-      className={`parlo-keycap-cta group inline-flex items-center justify-center gap-2.5 px-5 py-2.5 text-sm font-semibold text-[var(--parlo-on-solid)] rounded-xl transition-colors duration-200 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--parlo-primary)] disabled:opacity-55 disabled:cursor-not-allowed ${toneClass} ${className}`}
+      className={`parlo-keycap-cta group inline-flex items-center justify-center gap-2.5 px-5 py-2.5 text-sm font-semibold text-[var(--parlo-on-solid)] rounded-xl whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--parlo-primary)] disabled:opacity-55 disabled:cursor-not-allowed ${toneClass} ${className}`}
       {...(props as Record<string, unknown>)}
     >
       {leadingIcon && (

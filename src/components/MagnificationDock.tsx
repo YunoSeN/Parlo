@@ -146,15 +146,15 @@ function DockIconTile({
             initial={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, y: 8, scale: 0.92, filter: "blur(3px)" }
+                : { opacity: 0, y: 6, scale: 0.94 }
             }
-            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, y: 5, scale: 0.93, filter: "blur(2px)" }
+                : { opacity: 0, y: 4, scale: 0.94 }
             }
-            transition={{ duration: 0.15, ease: EASE_EXIT }}
+            transition={{ duration: 0.14, ease: EASE_EXIT }}
             role="tooltip"
             className="pointer-events-none absolute -top-11 left-1/2 -translate-x-1/2 z-50 px-2.5 py-1 rounded-lg bg-[var(--parlo-surface-solid)]/96 border border-[var(--parlo-border)] shadow-xl backdrop-blur-xl whitespace-nowrap flex items-center gap-1.5"
           >

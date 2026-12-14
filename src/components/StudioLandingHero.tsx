@@ -4,13 +4,16 @@ import { LANGUAGES } from "../data/catalog";
 import { speakWithBrowserTts } from "../lib/audio";
 import { CountryFontSpec, getCultureByLanguage } from "../lib/cultures";
 import {
+  DUR_CHOREO,
   DUR_EDITORIAL,
   DUR_MICRO,
+  DUR_PRESS,
   DUR_UI,
   EASE_EDITORIAL,
   getCultureCoordinates,
   runViewTransition,
   SPRING_TACTILE,
+  STAGGER_TRACK,
 } from "../lib/motion";
 import { CefrLevel, LanguageOption, Scenario } from "../types";
 import { DepthPortalCanvas } from "./DepthPortalCanvas";
@@ -187,8 +190,13 @@ export function StudioLandingHero({
                   {culture.culturalProverbMeaning} · {culture.greeting}
                 </p>
               </div>
-              <button
+              <motion.button
                 type="button"
+                whileTap={
+                  prefersReducedMotion
+                    ? undefined
+                    : { y: 1.5, transition: { duration: DUR_PRESS } }
+                }
                 onClick={() =>
                   speakWithBrowserTts(
                     culture.culturalProverb,
@@ -196,14 +204,14 @@ export function StudioLandingHero({
                   )
                 }
                 title={`Hear ${language.name} proverb`}
-                className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--parlo-border)] bg-[var(--parlo-surface-solid)] hover:border-[var(--parlo-primary)] text-xs font-medium text-[var(--parlo-ink-secondary)] hover:text-[var(--parlo-primary)] transition-colors shrink-0 cursor-pointer"
+                className="parlo-keycap-surface min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--parlo-border)] bg-[var(--parlo-surface-solid)] hover:border-[var(--parlo-primary)] text-xs font-medium text-[var(--parlo-ink-secondary)] hover:text-[var(--parlo-primary)] shrink-0 cursor-pointer"
               >
                 <Volume2
                   className="w-3.5 h-3.5 text-[var(--parlo-primary)]"
                   aria-hidden="true"
                 />
                 <span>Hear</span>
-              </button>
+              </motion.button>
             </motion.div>
           </AnimatePresence>
 
@@ -226,7 +234,7 @@ export function StudioLandingHero({
                   type: "portal",
                 })
               }
-              className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--parlo-ink)] bg-[var(--parlo-surface-solid)] border border-[var(--parlo-border)] hover:border-[var(--parlo-primary)] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+              className="parlo-keycap-surface group min-h-[42px] inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--parlo-ink)] bg-[var(--parlo-surface-solid)] border border-[var(--parlo-border)] hover:border-[var(--parlo-primary)] rounded-xl cursor-pointer whitespace-nowrap"
             >
               <IconSpatialPortal className="w-4 h-4 text-[var(--parlo-primary)]" />
               <span>3D Room</span>
@@ -235,7 +243,7 @@ export function StudioLandingHero({
             <button
               type="button"
               onClick={onOpenScenarios}
-              className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[var(--parlo-ink-secondary)] hover:text-[var(--parlo-ink)] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+              className="group min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[var(--parlo-ink-secondary)] hover:text-[var(--parlo-ink)] rounded-xl transition-colors duration-200 cursor-pointer whitespace-nowrap"
             >
               <IconAtlasCompass className="w-4 h-4 text-[var(--parlo-primary)]" />
               <span>All Scenes</span>
@@ -243,16 +251,16 @@ export function StudioLandingHero({
           </div>
         </div>
 
-        {/* Right: WebGL 2.5D Depth-Map Cinema Portal */}
+        {/* Right: WebGL 2.5D Depth-Map Cinema Portal + Staggered Atelier Plate */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: DUR_EDITORIAL, delay: 0.06, ease: EASE_EDITORIAL }}
+          transition={{ duration: DUR_EDITORIAL, delay: STAGGER_TRACK.portal, ease: EASE_EDITORIAL }}
           className="lg:col-span-6"
         >
           <div
             style={{ viewTransitionName: "parlo-portal" }}
-            className="group relative aspect-[4/3] w-full rounded-2xl overflow-hidden border border-[var(--parlo-border)] parlo-editorial-frame bg-[#0b0a09]"
+            className="group relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-[var(--parlo-border)] parlo-editorial-frame bg-[#0b0a09]"
           >
             <DepthPortalCanvas
               imageUrl={scenario.imageUrl}
@@ -264,9 +272,9 @@ export function StudioLandingHero({
               scrim
             />
 
-            {/* Top-left minimal scene plate */}
-            <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0b0a09]/72 backdrop-blur-md border border-white/12 font-mono text-[10px] uppercase tracking-[0.14em] text-[#f3efe7]/90">
+            {/* Top bar: minimal scene plate + interactive Atelier Greeting Audio Plate (Babbel+Preply hybrid) */}
+            <div className="absolute top-3.5 left-3.5 right-3.5 flex items-start justify-between gap-2">
+              <span className="pointer-events-none inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0b0a09]/76 backdrop-blur-md border border-white/14 font-mono text-[10px] uppercase tracking-[0.14em] text-[#f3efe7]/95">
                 <span
                   className="w-1.5 h-1.5 rounded-full"
                   style={{ backgroundColor: "var(--parlo-primary)" }}
@@ -274,41 +282,97 @@ export function StudioLandingHero({
                 {scenario.city} · CEFR {level}
               </span>
 
-              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md bg-[#0b0a09]/68 backdrop-blur-md border border-white/10 font-mono text-[10px] tracking-wider text-[#f3efe7]/75">
-                {culture.waveformName}
-              </span>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.button
+                  key={`plate-${language.code}`}
+                  type="button"
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                  transition={{
+                    duration: DUR_CHOREO,
+                    delay: prefersReducedMotion ? 0 : STAGGER_TRACK.plate,
+                    ease: EASE_EDITORIAL,
+                  }}
+                  onClick={() =>
+                    speakWithBrowserTts(culture.greeting, language.speechLocale)
+                  }
+                  title={`Play authentic ${language.name} greeting`}
+                  className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#faf7f1]/94 hover:bg-[#ffffff] text-[#141210] border border-black/10 shadow-sm cursor-pointer transition-transform duration-150 active:translate-y-0.5 max-w-[230px]"
+                >
+                  <Volume2
+                    className="w-3 h-3 shrink-0"
+                    style={{ color: culture.primaryHex }}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className="text-[11px] font-semibold truncate"
+                    style={{ fontFamily: culture.displayFontFamily }}
+                  >
+                    “{culture.greeting}”
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="hidden sm:inline-flex items-end gap-[2px] h-2.5 shrink-0 pl-1"
+                  >
+                    {culture.prosodyContour.slice(0, 4).map((val, idx) => (
+                      <span
+                        key={idx}
+                        className="w-[2px] rounded-full"
+                        style={{
+                          height: `${Math.max(32, Math.round(val * 100))}%`,
+                          backgroundColor: culture.accentHex,
+                        }}
+                      />
+                    ))}
+                  </span>
+                </motion.button>
+              </AnimatePresence>
             </div>
 
             {/* Bottom portal destination caption + 3D entry trigger */}
-            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3efe7]/70">
-                  Partner: {scenario.partnerName} · {scenario.partnerRole}
-                </p>
-                <p className="mt-0.5 font-serif-editorial text-lg sm:text-xl font-medium text-[#f3efe7] leading-tight truncate">
-                  {scenario.title}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  runViewTransition(onOpenSpatial, {
-                    reducedMotion: Boolean(prefersReducedMotion),
-                    type: "portal",
-                  })
-                }
-                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f3efe7]/92 hover:bg-[#ffffff] text-[#0b0a09] text-xs font-semibold transition-colors cursor-pointer shadow-sm"
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`caption-${scenario.id}`}
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={{
+                  duration: DUR_CHOREO,
+                  delay: prefersReducedMotion ? 0 : STAGGER_TRACK.copy,
+                  ease: EASE_EDITORIAL,
+                }}
+                className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-3"
               >
-                <span>Enter 3D</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </button>
-            </div>
+                <div className="min-w-0">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f3efe7]/80">
+                    Partner: {scenario.partnerName} · {scenario.partnerRole}
+                  </p>
+                  <p className="mt-0.5 font-serif-editorial text-lg sm:text-xl font-medium text-[#f3efe7] leading-tight line-clamp-2 sm:truncate">
+                    {scenario.title}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    runViewTransition(onOpenSpatial, {
+                      reducedMotion: Boolean(prefersReducedMotion),
+                      type: "portal",
+                    })
+                  }
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f3efe7]/94 hover:bg-[#ffffff] text-[#0b0a09] text-xs font-semibold transition-all duration-150 cursor-pointer shadow-sm active:translate-y-0.5"
+                >
+                  <span>Enter 3D</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </button>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </motion.div>
       </div>
 
-      {/* Language Meridian Scrubber — Calibrated Architectural Selector */}
+      {/* Language Meridian Scrubber — Calibrated Tactile Selector */}
       <div
         className="rounded-xl border border-[var(--parlo-border)] bg-[var(--parlo-surface-solid)] p-2 sm:p-2.5 parlo-editorial-frame"
         role="radiogroup"
@@ -333,20 +397,25 @@ export function StudioLandingHero({
                 type="button"
                 role="radio"
                 aria-checked={selected}
-                whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+                whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                whileTap={
+                  prefersReducedMotion
+                    ? undefined
+                    : { y: 1.5, scale: 0.98, transition: { duration: DUR_PRESS } }
+                }
                 transition={SPRING_TACTILE}
                 onClick={() => handleLanguagePick(lang.code)}
-                className={`relative flex flex-col justify-between gap-1.5 px-3 py-2 rounded-lg border text-left transition-colors cursor-pointer ${
+                className={`group relative flex flex-col justify-between gap-1.5 px-3 py-2 rounded-lg border text-left transition-colors duration-200 cursor-pointer ${
                   selected
-                    ? "border-[var(--parlo-primary)]/70 text-[var(--parlo-ink)]"
-                    : "border-transparent bg-[var(--parlo-surface)] hover:border-[var(--parlo-border)] text-[var(--parlo-ink-secondary)] hover:text-[var(--parlo-ink)]"
+                    ? "border-[var(--parlo-primary)]/75 text-[var(--parlo-ink)]"
+                    : "border-[var(--parlo-border)]/65 bg-[var(--parlo-surface)] hover:border-[var(--parlo-primary)]/45 text-[var(--parlo-ink-secondary)] hover:text-[var(--parlo-ink)]"
                 }`}
               >
                 {selected && (
                   <motion.span
                     layoutId="parlo-meridian-active"
-                    transition={{ duration: DUR_MICRO, ease: EASE_EDITORIAL }}
-                    className="absolute inset-0 rounded-lg bg-[var(--parlo-primary-soft)] border border-[var(--parlo-primary)]/45"
+                    transition={SPRING_TACTILE}
+                    className="parlo-keycap-thumb absolute inset-0 rounded-lg bg-[var(--parlo-primary-soft)] border border-[var(--parlo-primary)]/50"
                   />
                 )}
 

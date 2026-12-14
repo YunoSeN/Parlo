@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  AnimatePresence,
   motion,
   MotionValue,
-  useMotionTemplate,
   useMotionValue,
   useReducedMotion,
   useTransform,
@@ -11,9 +11,10 @@ import {
   getCultureByLanguage,
   PARLO_BASE_LOGO_MORPH,
 } from "../lib/cultures";
+import { DUR_PRESS, EASE_PORTAL, SPRING_LOGO_MORPH } from "../lib/motion";
 
 export interface ParloLogoProps {
-  /** Active language code drives the hover cultural SVG path morph */
+  /** Active language code drives the hover & click cultural SVG path morph */
   languageCode?: string;
   /** Incremented whenever the user explicitly selects a language */
   selectionCount?: number;
@@ -33,20 +34,19 @@ export interface ParloLogoProps {
 }
 
 const PATH_MORPH_TRANSITION = {
-  duration: 0.52,
-  ease: [0.16, 1, 0.3, 1] as const,
+  duration: 0.44,
+  ease: EASE_PORTAL,
 };
 
 /**
  * ParloLogo
  *
- * Sculptural kinetic brand mark with reversed Framer Motion SVG path morphing:
- * - At Rest: keeps the iconic geometric 'P' acoustic monogram intact and clean.
- * - On Hover: performs a tactile micro-bounce spring and smoothly morphs the 'P'
- *   curves directly into the active language's cultural motif shape (Alhambra arch,
- *   Eiffel spire, Torii gate, Bauhaus portal, Duomo cupola, Suzhou lantern,
- *   Bukchon Hanok, Lisboa azulejo) with header-linked floating 3D parallax.
- * - Wordmark: Always stays "Parlo" in its signature clean geometric logo font.
+ * Sculptural kinetic brand mark with dual hover + click SVG path morphing:
+ * - At Rest: clean keycap emblem holding the geometric 'P' acoustic monogram.
+ * - On Hover / Click: tactile spring morphs the 'P' strokes directly into the active
+ *   language's cultural landmark (Alhambra arch, Eiffel spire, Torii gate, Bauhaus portal,
+ *   Duomo cupola, Suzhou lantern, Bukchon Hanok, Lisboa azulejo), triggers an expanding
+ *   acoustic ring pulse on click, and reveals the active atelier tag on desktop.
  */
 export function ParloLogo({
   languageCode = "es",
@@ -61,8 +61,11 @@ export function ParloLogo({
 }: ParloLogoProps) {
   const [hovered, setHovered] = useState(false);
   const [culturePulse, setCulturePulse] = useState(false);
+  const [clickPulse, setClickPulse] = useState(false);
+  const [clickSeq, setClickSeq] = useState(0);
 
   const pulseTimerRef = useRef<number | null>(null);
+  const clickTimerRef = useRef<number | null>(null);
   const prevLangRef = useRef(languageCode);
   const prevSelectionRef = useRef(selectionCount);
   const prefersReducedMotion = useReducedMotion();
@@ -72,10 +75,13 @@ export function ParloLogo({
       if (pulseTimerRef.current !== null) {
         window.clearTimeout(pulseTimerRef.current);
       }
+      if (clickTimerRef.current !== null) {
+        window.clearTimeout(clickTimerRef.current);
+      }
     };
   }, []);
 
-  // Gentle spring acknowledgment on the 'P' vessel when switching culture, while keeping 'P' at rest
+  // Gentle spring acknowledgment on the 'P' vessel when switching culture
   useEffect(() => {
     const langChanged = prevLangRef.current !== languageCode;
     const selectionChanged =
@@ -103,61 +109,70 @@ export function ParloLogo({
   const isSmall = size === "sm";
   const motionScale = prefersReducedMotion ? 0 : isSmall ? 0.45 : 1;
 
-  // Floating 3D vessel rotation linked to mouse position in the header
+  // Crisp subtle 3D vessel tilt linked to pointer position
   const rotateY = useTransform(
     px,
     [-1, 1],
-    [-14 * motionScale, 14 * motionScale]
+    [-10 * motionScale, 10 * motionScale]
   );
   const rotateX = useTransform(
     py,
     [-1, 1],
-    [11 * motionScale, -11 * motionScale]
+    [8 * motionScale, -8 * motionScale]
   );
   const vesselX = useTransform(
     px,
     [-1, 1],
-    [-2.5 * motionScale, 2.5 * motionScale]
+    [-2 * motionScale, 2 * motionScale]
   );
   const vesselY = useTransform(
     py,
     [-1, 1],
-    [-1.8 * motionScale, 1.8 * motionScale]
+    [-1.5 * motionScale, 1.5 * motionScale]
   );
-
   const coreX = useTransform(
     px,
     [-1, 1],
-    [-3.2 * motionScale, 3.2 * motionScale]
+    [-2.4 * motionScale, 2.4 * motionScale]
   );
   const coreY = useTransform(
     py,
     [-1, 1],
-    [-2.4 * motionScale, 2.4 * motionScale]
+    [-1.8 * motionScale, 1.8 * motionScale]
   );
   const textX = useTransform(
     px,
     [-1, 1],
-    [-1.4 * motionScale, 1.4 * motionScale]
+    [-1.2 * motionScale, 1.2 * motionScale]
   );
-
-  const sheenX = useTransform(px, [-1, 1], [18, 82]);
-  const sheenY = useTransform(py, [-1, 1], [16, 84]);
-  const sheenBackground = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.06) 44%, transparent 72%)`;
 
   const culture = getCultureByLanguage(languageCode);
   const cultureMorph = culture.logoMorph;
 
-  // Always keep 'P' at rest; morph smoothly into active cultural shape on hover
-  const showingCulturalShape = hovered;
+  // 'P' at rest; morphs into active cultural landmark on hover OR click impulse
+  const showingCulturalShape = hovered || clickPulse;
   const activeMorph = showingCulturalShape
     ? cultureMorph
     : PARLO_BASE_LOGO_MORPH;
-  const isAccentActive = hovered || isLive || culturePulse;
+  const isAccentActive = showingCulturalShape || isLive || culturePulse;
 
   const boxSize = isSmall ? "w-6 h-6 rounded-[7px]" : "w-8 h-8 rounded-[10px]";
   const svgSize = isSmall ? 15 : 19;
   const textSize = isSmall ? "text-[15px]" : "text-[22px]";
+
+  const triggerClickPulse = () => {
+    if (!prefersReducedMotion) {
+      setClickSeq((s) => s + 1);
+      setClickPulse(true);
+      if (clickTimerRef.current !== null) {
+        window.clearTimeout(clickTimerRef.current);
+      }
+      clickTimerRef.current = window.setTimeout(() => {
+        setClickPulse(false);
+      }, 620);
+    }
+    onClick?.();
+  };
 
   const content = (
     <span
@@ -168,7 +183,7 @@ export function ParloLogo({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Sculptural Floating Emblem Vessel (Micro-Bounce Spring + Header Floating Parallax) */}
+      {/* Tactile Keycap Emblem Vessel */}
       <motion.span
         aria-hidden="true"
         style={{
@@ -182,41 +197,36 @@ export function ParloLogo({
           prefersReducedMotion
             ? undefined
             : hovered
-            ? { scale: 1.1, rotate: -4 }
-            : culturePulse
-            ? { scale: 1.07, rotate: 4 }
+            ? { scale: 1.07, rotate: -3 }
+            : culturePulse || clickPulse
+            ? { scale: 1.06, rotate: 3 }
             : { scale: 1, rotate: 0 }
         }
-        transition={{
-          type: "spring",
-          stiffness: 440,
-          damping: 16,
-          mass: 0.56,
-        }}
+        whileTap={
+          prefersReducedMotion
+            ? undefined
+            : { scale: 0.92, y: 1.5, transition: { duration: DUR_PRESS } }
+        }
+        transition={SPRING_LOGO_MORPH}
         className={`parlo-logo-vessel relative inline-flex items-center justify-center shrink-0 overflow-hidden ${boxSize} ${
           isAccentActive ? "is-live" : ""
         }`}
       >
-        <motion.span
-          className="pointer-events-none absolute inset-0 rounded-[inherit]"
-          style={{ background: sheenBackground }}
-        />
-
-        {/* Unified Framer Motion Path-Morphing SVG Mark ('P' -> Cultural Motif on hover) */}
+        {/* Path-Morphing SVG Mark ('P' <-> Cultural Motif + Acoustic Click Ripple) */}
         <motion.span
           style={{
             x: coreX,
             y: coreY,
             transformStyle: "preserve-3d",
-            translateZ: 8,
+            translateZ: 6,
           }}
           animate={
             prefersReducedMotion
               ? undefined
               : isSpeaking
               ? { scale: [1, 1.09, 1] }
-              : hovered
-              ? { scale: 1.08 }
+              : showingCulturalShape
+              ? { scale: 1.06 }
               : { scale: 1 }
           }
           transition={
@@ -227,11 +237,7 @@ export function ParloLogo({
                   repeat: Infinity,
                   ease: "easeInOut",
                 }
-              : {
-                  type: "spring",
-                  stiffness: 460,
-                  damping: 15,
-                }
+              : SPRING_LOGO_MORPH
           }
           className="relative z-10 inline-flex items-center justify-center"
         >
@@ -242,7 +248,25 @@ export function ParloLogo({
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
-            {/* Primary Contour: 'P' Monogram at rest -> Cultural Motif Silhouette on hover */}
+            {/* Expanding Acoustic Pulse Ring on Click */}
+            <AnimatePresence>
+              {clickSeq > 0 && !prefersReducedMotion && (
+                <motion.circle
+                  key={`ripple-${clickSeq}`}
+                  cx="12"
+                  cy="12"
+                  r="4"
+                  stroke="var(--parlo-accent)"
+                  strokeWidth="1.6"
+                  initial={{ r: 4, opacity: 0.85 }}
+                  animate={{ r: 11.5, opacity: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.42, ease: EASE_PORTAL }}
+                />
+              )}
+            </AnimatePresence>
+
+            {/* Primary Contour: 'P' Monogram at rest -> Cultural Motif Silhouette */}
             <motion.path
               initial={false}
               animate={{ d: activeMorph.primaryPath }}
@@ -262,12 +286,12 @@ export function ParloLogo({
               initial={false}
               animate={{
                 d: activeMorph.secondaryPath,
-                opacity: showingCulturalShape ? 0.9 : 0.42,
+                opacity: showingCulturalShape ? 0.92 : 0.45,
               }}
               transition={
                 prefersReducedMotion
                   ? { duration: 0.01 }
-                  : { ...PATH_MORPH_TRANSITION, duration: 0.56 }
+                  : { ...PATH_MORPH_TRANSITION, duration: 0.48 }
               }
               stroke="var(--parlo-on-solid)"
               strokeWidth="1.55"
@@ -280,7 +304,7 @@ export function ParloLogo({
               initial={false}
               animate={{
                 d: activeMorph.accentPath,
-                scale: hovered ? 1.12 : 1,
+                scale: showingCulturalShape ? 1.14 : 1,
               }}
               transition={
                 prefersReducedMotion
@@ -297,7 +321,7 @@ export function ParloLogo({
         </motion.span>
       </motion.span>
 
-      {/* Locked Signature Logo Wordmark ("Parlo" stays permanently in its geometric logo font) */}
+      {/* Locked Signature Wordmark + Subtle Hover Atelier Tag */}
       <motion.span
         style={{ x: textX }}
         className={`relative font-display font-semibold tracking-[-0.028em] ${textSize} leading-[1.12] inline-flex items-baseline text-[var(--parlo-ink)]`}
@@ -305,20 +329,42 @@ export function ParloLogo({
       >
         <span
           className={`transition-colors duration-200 ${
-            hovered ? "text-[var(--parlo-accent)]" : "text-[var(--parlo-ink)]"
+            showingCulturalShape
+              ? "text-[var(--parlo-accent)]"
+              : "text-[var(--parlo-ink)]"
           }`}
         >
           P
         </span>
         <span
           className={`transition-colors duration-200 ${
-            hovered ? "text-[var(--parlo-primary)]" : "text-[var(--parlo-ink)]"
+            showingCulturalShape
+              ? "text-[var(--parlo-primary)]"
+              : "text-[var(--parlo-ink)]"
           }`}
         >
           arlo
         </span>
 
-        {/* Hairline underline drawn smoothly in active culture pigments on hover */}
+        {!isSmall && (
+          <motion.span
+            aria-hidden="true"
+            initial={false}
+            animate={
+              prefersReducedMotion
+                ? { opacity: 0, width: 0 }
+                : hovered
+                ? { opacity: 1, width: "auto", marginLeft: 8 }
+                : { opacity: 0, width: 0, marginLeft: 0 }
+            }
+            transition={{ duration: 0.22, ease: EASE_PORTAL }}
+            className="hidden md:inline-flex items-center overflow-hidden font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--parlo-ink-muted)] align-middle"
+          >
+            · {culture.atelierName}
+          </motion.span>
+        )}
+
+        {/* Hairline underline drawn smoothly in active culture pigments on hover/click */}
         <motion.span
           aria-hidden="true"
           className="pointer-events-none absolute left-0 right-0 -bottom-[2px] h-[1.5px] rounded-full origin-left"
@@ -329,9 +375,12 @@ export function ParloLogo({
           animate={
             prefersReducedMotion
               ? { scaleX: 0 }
-              : { scaleX: hovered ? 1 : 0, opacity: hovered ? 0.95 : 0 }
+              : {
+                  scaleX: showingCulturalShape ? 1 : 0,
+                  opacity: showingCulturalShape ? 0.95 : 0,
+                }
           }
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.24, ease: EASE_PORTAL }}
         />
       </motion.span>
     </span>
@@ -341,8 +390,8 @@ export function ParloLogo({
     return (
       <button
         type="button"
-        onClick={onClick}
-        title={`Parlo · Hover icon for ${cultureMorph.motifLabel}`}
+        onClick={triggerClickPulse}
+        title={`Parlo · Hover or click to morph into ${cultureMorph.motifLabel}`}
         aria-label="Parlo — Return to Voice Studio"
         className="inline-flex items-center whitespace-nowrap shrink-0 cursor-pointer rounded-lg py-1 pr-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--parlo-primary)]"
       >

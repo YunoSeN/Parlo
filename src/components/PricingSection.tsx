@@ -15,8 +15,15 @@ import { EditorialTextReveal } from "./EditorialTextReveal";
 import { GlowCtaButton } from "./GlowCtaButton";
 import { GlowingEdgeCard } from "./GlowingEdgeCard";
 import { LanguageFlagBadge } from "./LanguageFlagBadge";
+import { MethodShowcaseStrip } from "./MethodShowcaseStrip";
 import { OdometerNumber } from "./OdometerNumber";
-import { TiltCard3D } from "./TiltCard3D";
+import {
+  SpotCadenceSeal,
+  SpotCulturalPlaces,
+  SpotQuietCoach,
+  SpotSpatialRoom,
+  SpotVoicePartner,
+} from "./ParloSpots";
 
 type BillingCycle = "annual" | "monthly";
 
@@ -300,15 +307,11 @@ export function PricingSection({
         )}
       </div>
 
-      {/* 3-Column Editorial Pricing Architecture with 3D Perspective Tilt */}
+      {/* 3-Column Editorial Pricing Architecture (Drops + Busuu Clarity) */}
       <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
         {/* Category 01: Listener (Free) */}
-        <TiltCard3D
-          maxTilt={4}
-          magneticPull={3}
-          hoverScale={1.008}
-          glare={false}
-          className={`bg-[var(--parlo-surface)] rounded-2xl border flex flex-col overflow-hidden transition-colors shadow-sm hover:shadow-xl ${
+        <div
+          className={`bg-[var(--parlo-surface-solid)] rounded-xl border flex flex-col overflow-hidden parlo-editorial-frame transition-colors duration-200 ${
             selectedPlan === "starter"
               ? "border-[var(--parlo-primary)]"
               : "border-[var(--parlo-border)] hover:border-[var(--parlo-primary)]/55"
@@ -360,14 +363,14 @@ export function PricingSection({
               ))}
             </ul>
 
-            <div className="mt-8 pt-6 border-t border-[var(--parlo-border)]">
+            <div className="mt-auto pt-6 border-t border-[var(--parlo-border)]">
               <button
                 type="button"
                 onClick={() => handlePlanSelect("starter")}
-                className={`w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium rounded-lg border transition-colors cursor-pointer ${
+                className={`w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium rounded-lg border cursor-pointer ${
                   selectedPlan === "starter"
-                    ? "bg-[var(--parlo-primary)] border-[var(--parlo-primary)] text-[var(--parlo-on-solid)] hover:bg-[var(--parlo-primary-hover)]"
-                    : "bg-[var(--parlo-canvas)] border-[var(--parlo-border)] text-[var(--parlo-ink)] hover:border-[var(--parlo-ink)]"
+                    ? "parlo-keycap-cta bg-[var(--parlo-primary)] border-[var(--parlo-primary)] text-[var(--parlo-on-solid)] hover:bg-[var(--parlo-primary-hover)]"
+                    : "parlo-keycap-surface bg-[var(--parlo-canvas)] border-[var(--parlo-border)] text-[var(--parlo-ink)] hover:border-[var(--parlo-primary)]"
                 }`}
               >
                 <span>
@@ -379,7 +382,7 @@ export function PricingSection({
               </button>
             </div>
           </div>
-        </TiltCard3D>
+        </div>
 
         {/* Category 02: Conversationalist (Raycast-Inspired Architecturally Raised Center Plan) */}
         <GlowingEdgeCard
@@ -453,7 +456,7 @@ export function PricingSection({
               ))}
             </ul>
 
-            <div className="mt-8 pt-6 border-t border-[var(--parlo-border)]">
+            <div className="mt-auto pt-6 border-t border-[var(--parlo-border)]">
               <GlowCtaButton
                 onClick={() => handlePlanSelect("parlo-plus")}
                 className="w-full"
@@ -467,12 +470,8 @@ export function PricingSection({
         </GlowingEdgeCard>
 
         {/* Category 03: Immersion Studio (Cohorts, Schools & Teams) */}
-        <TiltCard3D
-          maxTilt={4}
-          magneticPull={3}
-          hoverScale={1.008}
-          glare={false}
-          className={`bg-[var(--parlo-surface)] rounded-2xl border flex flex-col overflow-hidden transition-colors shadow-sm hover:shadow-xl ${
+        <div
+          className={`bg-[var(--parlo-surface-solid)] rounded-xl border flex flex-col overflow-hidden parlo-editorial-frame transition-colors duration-200 ${
             selectedPlan === "schools-teams"
               ? "border-[var(--parlo-primary)]"
               : "border-[var(--parlo-border)] hover:border-[var(--parlo-primary)]/55"
@@ -574,7 +573,7 @@ export function PricingSection({
               ))}
             </ul>
 
-            <div className="mt-8 pt-6 border-t border-[var(--parlo-border)]">
+            <div className="mt-auto pt-6 border-t border-[var(--parlo-border)]">
               <GlowCtaButton
                 variant="ink"
                 onClick={() => handlePlanSelect("schools-teams")}
@@ -584,8 +583,62 @@ export function PricingSection({
               </GlowCtaButton>
             </div>
           </div>
-        </TiltCard3D>
+        </div>
       </div>
+
+      {/* 5-Column Bespoke Duotone Perks Strip (Drops /premium Inspiration) */}
+      <section
+        aria-label="Included across Parlo Studio"
+        className="mt-8 rounded-xl border border-[var(--parlo-border)] bg-[var(--parlo-surface)] p-5 sm:p-6"
+      >
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
+          {[
+            {
+              title: "Live Voice AI",
+              caption: "Real-time turn taking at natural rhythm",
+              spot: <SpotVoicePartner className="w-12 h-12" />,
+            },
+            {
+              title: "08 Cultural Places",
+              caption: "Neighborhood scenes tuned to dialect",
+              spot: <SpotCulturalPlaces className="w-12 h-12" />,
+            },
+            {
+              title: "Quiet Phrasing",
+              caption: "Inline grammar notes without cutting you off",
+              spot: <SpotQuietCoach className="w-12 h-12" />,
+            },
+            {
+              title: "3D Spatial Stage",
+              caption: "Interactive ambient rooms & scene objects",
+              spot: <SpotSpatialRoom className="w-12 h-12" />,
+            },
+            {
+              title: "Prosody & Recall",
+              caption: "Spaced repetition + cadence imprints",
+              spot: <SpotCadenceSeal className="w-12 h-12" />,
+            },
+          ].map((perk) => (
+            <div
+              key={perk.title}
+              className="flex flex-col items-center text-center gap-2 px-2"
+            >
+              <div className="p-1.5 rounded-xl bg-[var(--parlo-surface-solid)] border border-[var(--parlo-border)]">
+                {perk.spot}
+              </div>
+              <p className="text-xs font-semibold text-[var(--parlo-ink)]">
+                {perk.title}
+              </p>
+              <p className="text-[11px] text-[var(--parlo-ink-muted)] leading-snug">
+                {perk.caption}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Interactive 4-Tab Practice Architecture Strip */}
+      <MethodShowcaseStrip activeLanguageCode={activeLanguageCode} />
 
       {/* Expandable Full Capability Comparison Matrix */}
       <section className="mt-10 bg-[var(--parlo-surface)] border border-[var(--parlo-border)] rounded-xl overflow-hidden">

@@ -63,7 +63,7 @@ export function LanguageCultureMenu({
         <span className="font-mono uppercase text-[11px] font-semibold tracking-tight">
           {activeLanguageCode}
         </span>
-        <span className="hidden sm:inline text-[var(--parlo-ink-muted)] font-normal max-w-[92px] truncate">
+        <span className="hidden sm:inline text-[var(--parlo-ink-muted)] font-normal max-w-[144px] truncate">
           {activeCulture.atelierName}
         </span>
         <ChevronDown
