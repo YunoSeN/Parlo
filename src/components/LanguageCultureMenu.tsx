@@ -48,7 +48,7 @@ export function LanguageCultureMenu({
   }, [open]);
 
   return (
-    <div ref={containerRef} className="relative shrink-0">
+    <div ref={containerRef} className="language-picker relative shrink-0">
       <motion.button
         type="button"
         whileHover={{ y: -1 }}
@@ -60,12 +60,7 @@ export function LanguageCultureMenu({
         className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--parlo-border)] bg-[var(--parlo-surface)] hover:border-[var(--parlo-ink-muted)] text-xs font-medium text-[var(--parlo-ink)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
       >
         <LanguageFlagBadge code={activeLanguageCode} size="sm" />
-        <span className="font-mono uppercase text-[11px] font-semibold tracking-tight">
-          {activeLanguageCode}
-        </span>
-        <span className="hidden sm:inline text-[var(--parlo-ink-muted)] font-normal max-w-[144px] truncate">
-          {activeCulture.atelierName}
-        </span>
+        <span>{LANGUAGES.find(lang => lang.code === activeLanguageCode)?.name}</span>
         <ChevronDown
           className={`w-3.5 h-3.5 text-[var(--parlo-ink-muted)] transition-transform duration-200 ${
             open ? "rotate-180" : ""
@@ -97,7 +92,6 @@ export function LanguageCultureMenu({
             <div className="p-2 grid grid-cols-2 gap-1.5">
               {LANGUAGES.map((lang) => {
                 const selected = lang.code === activeLanguageCode;
-                const cult = getCultureByLanguage(lang.code);
                 return (
                   <button
                     key={lang.code}
@@ -132,7 +126,7 @@ export function LanguageCultureMenu({
                         )}
                       </div>
                       <p className="text-[11px] text-[var(--parlo-ink-muted)] truncate">
-                        {cult.atelierName}
+                        {lang.name}
                       </p>
                     </div>
                   </button>

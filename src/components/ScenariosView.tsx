@@ -8,7 +8,6 @@ import { DailyCulturalMission } from "../lib/dailyMission";
 import {
   DUR_UI,
   EASE_EDITORIAL,
-  getCultureCoordinates,
   runViewTransition,
 } from "../lib/motion";
 import { CefrLevel, Scenario, VoiceName } from "../types";
@@ -51,8 +50,6 @@ export function ScenariosView({
   const prefersReducedMotion = useReducedMotion();
 
   const activeLanguage = getLanguageByCode(activeLanguageCode);
-  const activeCulture = getCultureByLanguage(activeLanguageCode);
-  const coords = getCultureCoordinates(activeLanguageCode);
   const featuredScenario =
     scenarios.find((s) => s.id === activeScenarioId) ??
     scenarios.find((s) => s.defaultLanguageCode === activeLanguageCode) ??
@@ -156,19 +153,16 @@ export function ScenariosView({
           <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--parlo-ink-muted)]">
             <LanguageFlagBadge code={activeLanguageCode} size="xs" />
             <span className="text-[var(--parlo-primary)] font-semibold">
-              {activeCulture.atelierName}
+              {activeLanguage.name}
             </span>
             <span aria-hidden="true">·</span>
-            <span>{coords.sector}</span>
+            <span>Scenarios</span>
           </div>
           <h1 className="mt-2.5 font-serif-editorial text-3xl sm:text-5xl font-medium tracking-[-0.025em] leading-[1.08] text-[var(--parlo-ink)] [text-wrap:balance]">
-            <EditorialTextReveal text="Real-World Immersion." />{" "}
-            <span className="italic font-normal text-[var(--parlo-ink-muted)]">
-              Pick a place and start talking.
-            </span>
+            <EditorialTextReveal text="Where do you want to talk?" />
           </h1>
           <p className="mt-2.5 text-sm sm:text-base text-[var(--parlo-ink-secondary)] max-w-2xl">
-            Step into everyday cafés, studios, and neighborhoods with a native-speaking voice partner calibrated to {activeLanguage.name}.
+            Choose a scene or write your own. Each one gives you a conversation partner and a few things to try.
           </p>
         </div>
         <button
@@ -204,7 +198,7 @@ export function ScenariosView({
               scrim
             />
             <span className="pointer-events-none absolute top-3.5 left-3.5 px-2.5 py-1 rounded-md bg-[#0b0a09]/72 backdrop-blur-md border border-white/12 font-mono text-[10px] uppercase tracking-[0.14em] text-[#f3efe7]">
-              Featured Portal · {featuredScenario.city}
+              Featured · {featuredScenario.city}
             </span>
           </div>
           <div className="lg:col-span-6 p-5 sm:p-7 flex flex-col justify-between gap-4">
@@ -248,7 +242,7 @@ export function ScenariosView({
                 }
                 className="parlo-keycap-cta group/cta inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--parlo-on-solid)] bg-[var(--parlo-primary)] hover:bg-[var(--parlo-primary-hover)] rounded-xl cursor-pointer"
               >
-                <span>Enter Scene</span>
+                <span>Practice now</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" aria-hidden="true" />
               </button>
             </div>
@@ -702,7 +696,7 @@ export function ScenariosView({
                               {defaultLang.name}
                             </span>
                             {" · "}
-                            {cardCulture.atelierName}
+                            {scenario.city}
                           </span>
                         </div>
                       </div>

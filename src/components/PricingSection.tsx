@@ -9,7 +9,8 @@ import {
   Minus,
   Plus,
 } from "lucide-react";
-import { CountryFontSpec, getCultureByLanguage } from "../lib/cultures";
+import { getLanguageByCode } from "../data/catalog";
+import { CountryFontSpec } from "../lib/cultures";
 import { CulturalMotifArt } from "./CulturalMotifArt";
 import { EditorialTextReveal } from "./EditorialTextReveal";
 import { GlowCtaButton } from "./GlowCtaButton";
@@ -119,7 +120,6 @@ export function PricingSection({
   categoryFont,
   className = "",
 }: PricingSectionProps) {
-  const activeCulture = getCultureByLanguage(activeLanguageCode);
   const [billing, setBilling] = useState<BillingCycle>("annual");
   const [selectedPlan, setSelectedPlan] = useState<string>(activePlanId);
   const [cohortSeats, setCohortSeats] = useState<number>(15);
@@ -193,19 +193,16 @@ export function PricingSection({
           <p className="flex flex-wrap items-center gap-2 font-tech text-[10px] uppercase tracking-[0.22em] text-[var(--parlo-ink-muted)] font-semibold">
             <LanguageFlagBadge code={activeLanguageCode} size="xs" />
             <span className="text-[var(--parlo-primary)]">
-              {activeCulture.atelierName}
+              {getLanguageByCode(activeLanguageCode).name}
             </span>
             <span aria-hidden="true">·</span>
-            <span>Membership &amp; Studio Plans</span>
+            <span>Membership</span>
           </p>
           <h1 className="mt-2.5 font-serif-editorial text-3xl sm:text-5xl font-medium tracking-[-0.025em] leading-[1.08] text-[var(--parlo-ink)]">
-            <EditorialTextReveal text="Invest in" delay={0.03} />{" "}
-            <span className="italic text-[var(--parlo-primary)]">
-              real spoken fluency.
-            </span>
+            <EditorialTextReveal text="Plans and pricing" />
           </h1>
           <p className="mt-2 text-base text-[var(--parlo-ink-secondary)] max-w-2xl leading-relaxed">
-            Transparent categories matched to how you practice—start free to build a daily streak, unlock unlimited live voice coaching, or run structured language cohorts.
+            Start for free or compare options for longer conversations and group practice.
           </p>
         </div>
 

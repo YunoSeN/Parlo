@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
+  Box, Headphones, Menu, MessagesSquare, Search, Settings2, Sun, Moon, CreditCard,
   CloudOff,
   Flame,
   Loader2,
@@ -10,8 +11,6 @@ import {
 } from "lucide-react";
 import {
   IconCommandKey,
-  IconMoonNocturne,
-  IconSunPaper,
 } from "./components/ParloIcons";
 import { EASE_EDITORIAL, runViewTransition } from "./lib/motion";
 import { AtmosphericBackdrop } from "./components/AtmosphericBackdrop";
@@ -27,6 +26,7 @@ import { PricingSection } from "./components/PricingSection";
 import { PWAInstallButton } from "./components/PWAInstallButton";
 import { ScenariosView } from "./components/ScenariosView";
 import { SoundscapePanel } from "./components/SoundscapePanel";
+import { SpeakingPractice } from "./components/SpeakingPractice";
 import { StudioView } from "./components/StudioView";
 import { getLanguageByCode, SCENARIOS } from "./data/catalog";
 import { useAuth } from "./hooks/useAuth";
@@ -136,6 +136,14 @@ const VIEW_ORDER: AppView[] = [
   "pricing",
 ];
 
+const navigation = [
+  ["studio", "Studio"],
+  ["scenarios", "Scenarios"],
+  ["phrasebook", "Phrasebook"],
+  ["review", "Progress"],
+] as const;
+const firstScene = SCENARIOS.find(scene => scene.id === "tokyo-counter") ?? SCENARIOS[0];
+
 export default function App() {
   const [activeView, setActiveView] = useState<AppView>("studio");
   const [viewDirection, setViewDirection] = useState<number>(1);
@@ -152,6 +160,7 @@ export default function App() {
 
   const handleNavigateView = useCallback((view: AppView) => {
     runViewTransition(() => {
+      window.scrollTo(0, 0);
       setActiveView((prev) => {
         if (prev !== view) {
           const prevIdx = VIEW_ORDER.indexOf(prev);
@@ -188,6 +197,7 @@ export default function App() {
     useState<GuestMigrationSummary | null>(null);
   const [importingGuestData, setImportingGuestData] = useState<boolean>(false);
   // Non-blocking first visit: land directly in the Atelier Portal & Studio; Setup Guide stays accessible anytime
+  const [practiceOpen, setPracticeOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState<boolean>(false);
   const [scrolledPastHero, setScrolledPastHero] = useState<boolean>(false);
   const [experimentOpen, setExperimentOpen] = useState<boolean>(() => {
@@ -249,7 +259,7 @@ export default function App() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onScroll = () => {
-      const next = window.scrollY > 360;
+      const next = window.scrollY > 48;
       setScrolledPastHero((prev) => (prev === next ? prev : next));
     };
     onScroll();
@@ -319,6 +329,7 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         handleToggleCommandPalette();
@@ -361,38 +372,6 @@ export default function App() {
 
   const dailyStreak = useMemo(() => computeDailyStreak(sessions), [sessions]);
 
-  // Subtle floating parallax values linked to pointer movement within the header
-  const headerPointerX = useMotionValue(0);
-  const headerPointerY = useMotionValue(0);
-  const headerParallaxX = useSpring(headerPointerX, {
-    stiffness: 190,
-    damping: 22,
-    mass: 0.7,
-  });
-  const headerParallaxY = useSpring(headerPointerY, {
-    stiffness: 190,
-    damping: 22,
-    mass: 0.7,
-  });
-
-  const handleHeaderPointerMove = useCallback(
-    (e: React.PointerEvent<HTMLElement>) => {
-      if (e.pointerType === "touch") return;
-      const rect = e.currentTarget.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-      headerPointerX.set(Math.max(-1, Math.min(1, nx)));
-      headerPointerY.set(Math.max(-1, Math.min(1, ny)));
-    },
-    [headerPointerX, headerPointerY]
-  );
-
-  const handleHeaderPointerLeave = useCallback(() => {
-    headerPointerX.set(0);
-    headerPointerY.set(0);
-  }, [headerPointerX, headerPointerY]);
-
   const reportSyncError = useCallback((message?: string) => {
     setSyncNotice(
       message ??
@@ -407,15 +386,15 @@ export default function App() {
 
   // Active studio configuration
   const [activeScenarioId, setActiveScenarioId] = useState<string>(
-    SCENARIOS[0].id
+    firstScene.id
   );
   const activeScenario = useMemo(
-    () => allScenarios.find((s) => s.id === activeScenarioId) ?? SCENARIOS[0],
+    () => allScenarios.find((s) => s.id === activeScenarioId) ?? firstScene,
     [allScenarios, activeScenarioId]
   );
 
   const [languageCode, setLanguageCode] = useState<string>(
-    SCENARIOS[0].defaultLanguageCode
+    firstScene.defaultLanguageCode
   );
   const categoryFonts = useMemo<Record<AppView, CountryFontSpec>>(() => {
     const activeFont = getCountryFontByCode(languageCode);
@@ -428,10 +407,9 @@ export default function App() {
       pricing: activeFont,
     };
   }, [languageCode]);
-  const [languageSelectionCount, setLanguageSelectionCount] = useState<number>(0);
-  const [level, setLevel] = useState<CefrLevel>(SCENARIOS[0].recommendedLevel);
+  const [level, setLevel] = useState<CefrLevel>(firstScene.recommendedLevel);
   const [voiceName, setVoiceName] = useState<VoiceName>(
-    SCENARIOS[0].defaultVoice
+    firstScene.defaultVoice
   );
   const [correctionStyle, setCorrectionStyle] =
     useState<CorrectionStyle>("gentle");
@@ -897,6 +875,7 @@ export default function App() {
   }, [live.isPartnerSpeaking]);
 
   const handleStartPractice = useCallback(() => {
+    window.scrollTo(0, 0);
     sfxEngine.playSessionStart();
     if (activeView !== "spatial") {
       setActiveView("studio");
@@ -1035,10 +1014,23 @@ export default function App() {
       setCompletedGoals([]);
       setLastArchivedSessionId(null);
       live.resetTranscript();
+      window.scrollTo(0, 0);
       setActiveView("studio");
     },
     [live]
   );
+
+  const isSessionActive =
+    live.connectionState === "live" || live.connectionState === "connecting";
+
+  const openPractice = async (scene: Scenario) => {
+    if (activeScenario.id !== scene.id || isSessionActive) await handleSelectScenario(scene);
+    else if (activeView !== "studio") {
+      window.scrollTo(0, 0);
+      setActiveView("studio");
+    }
+    setPracticeOpen(true);
+  };
 
   // Unified language switcher: immediately morphs the entire adaptive palette,
   // ambient background effect, and matching curated scenario when idle.
@@ -1046,7 +1038,6 @@ export default function App() {
     (code: string) => {
       sfxEngine.playCultureMorph(code);
       setLanguageCode(code);
-      setLanguageSelectionCount((prev) => prev + 1);
       const currentlyLive =
         live.connectionState === "live" || live.connectionState === "connecting";
       if (!currentlyLive && !activeScenario.isCustom) {
@@ -1068,16 +1059,10 @@ export default function App() {
 
   const handleCreateScenario = useCallback(
     (scenario: Scenario) => {
-      const safeScenario: Scenario = {
-        ...scenario,
-        id: scenario.id.startsWith("custom-")
-          ? generateClientId("custom")
-          : scenario.id,
-      };
-      setCustomScenarios((prev) => [safeScenario, ...prev]);
+      setCustomScenarios((prev) => [scenario, ...prev]);
       void getToken().then((token) => {
         if (token) {
-          void persistCustomScenario(token, safeScenario).catch(() =>
+          void persistCustomScenario(token, scenario).catch(() =>
             reportSyncError()
           );
         }
@@ -1191,8 +1176,8 @@ export default function App() {
     });
   }, []);
 
-  const isSessionActive =
-    live.connectionState === "live" || live.connectionState === "connecting";
+
+  const showLanding = activeView === "studio" && !isSessionActive;
 
   const handleSelectPlan = useCallback(
     (planId: string) => {
@@ -1287,11 +1272,7 @@ export default function App() {
   }
 
   return (
-    <div
-      className={`min-h-screen parlo-viewport-stage text-[var(--parlo-ink)] transition-colors duration-300 ${
-        activeView === "spatial" ? "" : "sm:p-3 lg:p-4"
-      }`}
-    >
+    <div className="min-h-screen parlo-viewport-stage text-[var(--parlo-ink)]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[var(--parlo-primary)] focus:text-[var(--parlo-on-solid)] focus:text-xs focus:font-semibold focus:shadow-lg"
@@ -1299,14 +1280,8 @@ export default function App() {
         Skip to main content
       </a>
 
-      <div
-        className={`relative flex flex-col transition-colors duration-300 ${
-          activeView === "spatial"
-            ? "min-h-screen bg-[var(--parlo-canvas)]"
-            : "parlo-floating-shell max-w-[1520px] mx-auto min-h-[calc(100dvh)] sm:min-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-2rem)] sm:rounded-[2rem] overflow-x-clip"
-        }`}
-      >
-        {activeView !== "spatial" && (
+      <div className={`site-shell ${showLanding ? "landing" : ""}`}>
+        {activeView !== "spatial" && activeView !== "studio" && (
           <AtmosphericBackdrop
             languageCode={languageCode}
             activeView={activeView}
@@ -1314,140 +1289,63 @@ export default function App() {
           />
         )}
 
-        {/* Clean Floating Header (Compact 54px on phones to stay well inside 15% sticky budget) */}
-        <header
-          onPointerMove={handleHeaderPointerMove}
-          onPointerLeave={handleHeaderPointerLeave}
-          className="sticky top-0 z-30 bg-[var(--parlo-shell)]/84 backdrop-blur-xl border-b border-[var(--parlo-border)]/70 parlo-nav-island transition-colors duration-200"
-        >
-          <div className="max-w-[1360px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
-            {/* Brand Mark: 'P' at rest, morphs to cultural motif on hover, locked Parlo font */}
-            <ParloLogo
-              languageCode={languageCode}
-              selectionCount={languageSelectionCount}
-              isLive={isSessionActive}
-              isSpeaking={live.isPartnerSpeaking}
-              parallaxX={headerParallaxX}
-              parallaxY={headerParallaxY}
-              onClick={() => handleNavigateView("studio")}
-            />
-
-          {/* Right Controls: Global culture switcher, surface finish toggle, daily streak & primary action */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <LanguageCultureMenu
-              activeLanguageCode={languageCode}
-              onSelectLanguage={handleSelectLanguage}
-            />
-
-            <motion.button
-              type="button"
-              whileHover={{ y: -1.5, scale: 1.04 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={handleToggleTheme}
-              title={
-                themeId === "obsidian-glass"
-                  ? "Switch to Archival Paper (Light)"
-                  : "Switch to Nocturne Salon (Dark)"
-              }
-              aria-label={
-                themeId === "obsidian-glass"
-                  ? "Switch to Archival Paper light mode"
-                  : "Switch to Nocturne Salon dark mode"
-              }
-              className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--parlo-border)] bg-[var(--parlo-surface-solid)] text-[var(--parlo-ink-secondary)] hover:text-[var(--parlo-ink)] hover:border-[var(--parlo-primary)] transition-colors shrink-0 cursor-pointer overflow-hidden"
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={themeId}
-                  initial={{ opacity: 0, rotate: -35, scale: 0.72 }}
-                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, rotate: 35, scale: 0.72 }}
-                  transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
-                  className="inline-flex items-center justify-center"
-                >
-                  {themeId === "obsidian-glass" ? (
-                    <IconSunPaper className="w-3.5 h-3.5" />
-                  ) : (
-                    <IconMoonNocturne className="w-3.5 h-3.5" />
-                  )}
-                </motion.span>
-              </AnimatePresence>
-            </motion.button>
-
-            <motion.button
-              type="button"
-              whileHover={{ y: -1.5, scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => handleNavigateView("review")}
-              title={
-                dailyStreak.practicedToday
-                  ? `${dailyStreak.currentStreak}-day streak — practiced today`
-                  : dailyStreak.currentStreak > 0
-                  ? `${dailyStreak.currentStreak}-day streak — practice today to keep it alive`
-                  : "0-day streak — complete a session today to start"
-              }
-              aria-label={`Daily streak: ${dailyStreak.currentStreak} ${
-                dailyStreak.currentStreak === 1 ? "day" : "days"
-              }${dailyStreak.practicedToday ? ", practiced today" : ""}`}
-              className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
-                dailyStreak.practicedToday
-                  ? "bg-[color-mix(in_srgb,var(--parlo-accent)_14%,var(--parlo-surface))] border-[var(--parlo-accent-border)] text-[var(--parlo-accent)] hover:bg-[color-mix(in_srgb,var(--parlo-accent)_22%,var(--parlo-surface))]"
-                  : dailyStreak.currentStreak > 0
-                  ? "bg-[var(--parlo-surface)] border-[var(--parlo-accent-border)] text-[var(--parlo-ink)] hover:bg-[color-mix(in_srgb,var(--parlo-accent)_10%,var(--parlo-surface))]"
-                  : "bg-[var(--parlo-surface)] border-[var(--parlo-border)] text-[var(--parlo-ink-muted)] hover:border-[var(--parlo-ink-muted)]"
-              }`}
-            >
-              <Flame
-                className={`w-3.5 h-3.5 ${
-                  dailyStreak.practicedToday || dailyStreak.currentStreak > 0
-                    ? "text-[var(--parlo-accent)] parlo-flame-active"
-                    : "text-[var(--parlo-ink-muted)]"
-                }`}
-                aria-hidden="true"
-              />
-              <span>{dailyStreak.currentStreak}d</span>
-            </motion.button>
-
-            <PWAInstallButton />
-
-            <AnimatePresence mode="wait" initial={false}>
+        <header className={`site-header ${showLanding && !scrolledPastHero ? "over-scene" : ""}`}>
+          <div className="site-bar">
+            <button type="button" className="wordmark" onClick={() => handleNavigateView("studio")} aria-label="Parlo home">
+              <span className="voice-mark" aria-hidden="true"><i/><i/><i/><i/><i/></span>
+              Parlo
+            </button>
+            <nav aria-label="Main navigation" className="site-links">
+              {navigation.map(([id, label]) => (
+                <button key={id} type="button" aria-current={activeView === id ? "page" : undefined}
+                  onClick={() => handleNavigateView(id)}>
+                  {activeView === id && <motion.span layoutId="current-view" className="nav-highlight" />}
+                  <span>{label}</span>
+                </button>
+              ))}
+            </nav>
+            <div className="site-tools">
+              <LanguageCultureMenu activeLanguageCode={languageCode} onSelectLanguage={handleSelectLanguage} />
               {isSessionActive ? (
-                <motion.button
-                  key="header-end-session"
-                  type="button"
-                  initial={{ opacity: 0, scale: 0.92, y: 4 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.92, y: -4 }}
-                  whileHover={{ y: -1.5 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                  onClick={handleEndSession}
-                  className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-[var(--parlo-on-solid)] bg-[var(--parlo-ink)] hover:bg-[var(--parlo-primary)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--parlo-ink)]"
-                >
-                  End
-                  <span className="hidden sm:inline"> Session</span>
-                </motion.button>
-              ) : activeView !== "studio" || scrolledPastHero ? (
-                <motion.button
-                  key="header-start-practice"
-                  type="button"
-                  initial={{ opacity: 0, scale: 0.92, y: 4 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.92, y: -4 }}
-                  whileHover={{ y: -1.5 }}
-                  whileTap={{ y: 1.5, scale: 0.98 }}
-                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                  onClick={handleStartPractice}
-                  className="parlo-keycap-cta px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-[var(--parlo-on-solid)] bg-[var(--parlo-primary)] hover:bg-[var(--parlo-primary-hover)] rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--parlo-primary)]"
-                >
-                  <span className="sm:hidden">Speak</span>
-                  <span className="hidden sm:inline">Start Speaking</span>
-                </motion.button>
-              ) : null}
-            </AnimatePresence>
+                <button type="button" className="finish-call" onClick={handleEndSession}>End</button>
+              ) : (
+                <button type="button" className="round-glass" aria-label="Soundscapes" title="Soundscapes"
+                  aria-pressed={activeSoundLayers.length > 0} onClick={handleToggleSoundPanel}>
+                  <Headphones size={19}/>
+                </button>
+              )}
+              <button type="button" popoverTarget="parlo-menu" className="round-glass" aria-label="Open menu">
+                <Menu size={20}/>
+              </button>
+            </div>
+            <div popover="auto" id="parlo-menu" onClick={event => {
+              if ((event.target as Element).closest("button")) event.currentTarget.hidePopover();
+            }}>
+              <div className="compact-links">
+                {navigation.map(([id, label]) => (
+                  <button type="button" key={id} onClick={() => handleNavigateView(id)}>{label}</button>
+                ))}
+              </div>
+              <button type="button" onClick={() => handleNavigateView("spatial")}><Box/>3D room</button>
+              <button type="button" onClick={handleToggleChat}><MessagesSquare/>Ask your tutor</button>
+              <button type="button" onClick={handleToggleCommandPalette}><Search/>Quick search</button>
+              <button type="button" onClick={handleOpenOnboarding}><Settings2/>Practice setup</button>
+              <button type="button" onClick={handleToggleTheme}>
+                {themeId === "obsidian-glass" ? <><Sun/>Light mode</> : <><Moon/>Dark mode</>}
+              </button>
+              <button type="button" onClick={() => handleNavigateView("review")}>
+                <Flame/>{dailyStreak.currentStreak}-day streak
+              </button>
+              <button type="button" onClick={() => handleNavigateView("pricing")}><CreditCard/>Plans</button>
+              {user ? (
+                <button type="button" onClick={() => void logout()}><LogOut/>Sign out</button>
+              ) : (
+                <button type="button" onClick={() => void signInWithGoogle()}><LogIn/>Sign in with Google</button>
+              )}
+              {authError && <p role="alert">{authError}</p>}
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
 
       <main
         id="main-content"
@@ -1589,13 +1487,13 @@ export default function App() {
         {activeView === "studio" && (
           <StudioView
             language={language}
-            onSelectLanguage={handleSelectLanguage}
             level={level}
             onSelectLevel={setLevel}
             voiceName={voiceName}
             onSelectVoice={setVoiceName}
             scenario={activeScenario}
-            categoryFont={categoryFonts.studio}
+            onSelectScenario={handleSelectScenario}
+            onPractice={openPractice}
             onOpenScenarios={() => handleNavigateView("scenarios")}
             onOpenSpatial={() => handleNavigateView("spatial")}
             correctionStyle={correctionStyle}
@@ -1698,7 +1596,7 @@ export default function App() {
             dailyMissionCompleted={dailyMissionCompleted}
             onStartDailyMission={() => void handleStartDailyMission()}
             onSelectLanguage={handleSelectLanguage}
-            onSelectScenario={handleSelectScenario}
+            onSelectScenario={openPractice}
             onCreateScenario={handleCreateScenario}
           />
         )}
@@ -1768,10 +1666,11 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
-            className="relative z-10 border-t border-[var(--parlo-border)]/80 bg-[var(--parlo-surface-solid)]/90 backdrop-blur-md mt-8 pb-28 md:pb-24"
+            className="relative z-10 border-t border-[var(--parlo-border)]/80 bg-[var(--parlo-surface-solid)]/90 backdrop-blur-md mt-8 pb-6"
           >
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-[var(--parlo-ink-muted)]">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+              <PWAInstallButton />
               <ParloLogo
                 languageCode={languageCode}
                 size="sm"
@@ -1931,7 +1830,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <MagnificationDock
+      {activeView === "spatial" && <MagnificationDock
         activeView={activeView}
         onNavigate={handleNavigateView}
         categoryFonts={categoryFonts}
@@ -1962,7 +1861,14 @@ export default function App() {
             language.speechLocale
           );
         }}
-      />
+      />}
+
+      {practiceOpen && (
+        <SpeakingPractice scenario={activeScenario} language={language} level={level}
+          onClose={() => setPracticeOpen(false)}
+          onStart={() => { setPracticeOpen(false); handleStartPractice(); }}
+        />
+      )}
 
       <OnboardingFlow
         open={onboardingOpen}

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { BookmarkPlus, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
 import { getLanguageByCode } from "../data/catalog";
 import { fetchSessionDebrief } from "../lib/api";
-import { CountryFontSpec, getCultureByLanguage } from "../lib/cultures";
+import { CountryFontSpec } from "../lib/cultures";
 import { isSrsCardDue, readSrsScheduleMap } from "../lib/srs";
 import { computeDailyStreak } from "../lib/streaks";
 import { DebriefReport, PracticeSessionRecord, SavedPhrase } from "../types";
@@ -62,7 +62,6 @@ export function ReviewView({
   const activeSession =
     sessions.find((s) => s.id === selectedId) ?? sessions[0] ?? null;
 
-  const activeCulture = getCultureByLanguage(activeLanguageCode);
 
   const summaryStats = useMemo(() => {
     const streak = computeDailyStreak(sessions);
@@ -134,21 +133,16 @@ export function ReviewView({
             <p className="flex flex-wrap items-center gap-2 font-tech text-[10px] uppercase tracking-[0.2em] text-[var(--parlo-ink-muted)]">
               <LanguageFlagBadge code={activeLanguageCode} size="xs" />
               <span className="text-[var(--parlo-primary)] font-semibold">
-                {activeCulture.atelierName}
+                {getLanguageByCode(activeLanguageCode).name}
               </span>
               <span aria-hidden="true">·</span>
-              <span>{activeCulture.landmarkTag}</span>
-              <span aria-hidden="true">·</span>
-              <span>Speaking ledger &amp; coaching debriefs</span>
+              <span>Session history</span>
             </p>
             <h1 className="mt-2.5 font-serif-editorial text-3xl sm:text-5xl font-medium tracking-[-0.025em] leading-[1.08] text-[var(--parlo-ink)]">
-              <EditorialTextReveal text="Session Review." />{" "}
-              <span className="italic font-normal text-[var(--parlo-ink-muted)]">
-                Measure real spoken momentum.
-              </span>
+              <EditorialTextReveal text="Your progress" />
             </h1>
             <p className="mt-2 text-sm sm:text-base text-[var(--parlo-ink-secondary)] max-w-2xl">
-              Inspect completed conversations, generate structured grammar debriefs, and archive standout expressions.
+              Read past conversations, check your weekly goal, and save phrases you want to use again.
             </p>
           </div>
 
@@ -229,7 +223,7 @@ export function ReviewView({
             No completed sessions yet
           </h2>
           <p className="mt-2 text-sm text-[var(--parlo-ink-secondary)] max-w-md mx-auto">
-            Finish a live voice conversation in the Studio and click End Session to archive the transcript, track your weekly practice goal, and generate a coaching debrief.
+            After your first live conversation, you’ll find the transcript and feedback here.
           </p>
         </div>
       ) : (
@@ -495,7 +489,7 @@ export function ReviewView({
                 ) : (
                   <div className="mt-6 py-8 text-center">
                     <p className="text-sm text-[var(--parlo-ink-secondary)]">
-                      Generate a coaching debrief to receive tailored strengths, natural phrasing refinements, and vocabulary highlights from this conversation.
+                      Get feedback on what went well and how you could phrase your answers next time.
                     </p>
                   </div>
                 )}

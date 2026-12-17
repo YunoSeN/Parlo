@@ -860,7 +860,7 @@ export function SpatialSceneView({
           ? `${roomMood.dark}, linear-gradient(180deg, var(--parlo-viewport) 0%, var(--parlo-canvas) 62%, var(--parlo-shell) 100%)`
           : `${roomMood.light}, linear-gradient(180deg, #ede7db 0%, var(--parlo-canvas) 70%, var(--parlo-surface-solid) 100%)`,
       }}
-      className="relative w-full h-[calc(100dvh-3.5rem)] sm:h-[calc(100dvh-4rem)] overflow-hidden bg-[var(--parlo-canvas)]"
+      className="relative w-full h-[calc(100dvh-var(--bar-height))] overflow-hidden bg-[var(--parlo-canvas)]"
     >
       {/* Isolated Transparent WebGL 3D Diorama Canvas Container */}
       <div

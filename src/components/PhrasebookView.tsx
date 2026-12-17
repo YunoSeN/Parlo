@@ -241,18 +241,13 @@ export function PhrasebookView({
               {activeLanguage.name}
             </span>
             <span aria-hidden="true">·</span>
-            <span>{activeCulture.landmarkTag}</span>
-            <span aria-hidden="true">·</span>
             <span>{phrases.length} saved expressions</span>
           </div>
           <h1 className="mt-2.5 font-serif-editorial text-3xl sm:text-5xl font-medium tracking-[-0.025em] leading-[1.08] text-[var(--parlo-ink)]">
-            <EditorialTextReveal text="Phrasebook." />{" "}
-            <span className="italic font-normal text-[var(--parlo-ink-muted)]">
-              Remember how natives really say it.
-            </span>
+            <EditorialTextReveal text="Your phrasebook" />
           </h1>
           <p className="mt-2 text-sm sm:text-base text-[var(--parlo-ink-secondary)] max-w-2xl">
-            Expressions saved from your live conversations and grammar notes—practice listening or flip 3D active recall flashcards.
+            Listen to phrases you’ve saved or cover the translation and test yourself with flashcards.
           </p>
         </div>
 
@@ -319,10 +314,10 @@ export function PhrasebookView({
               01.
             </span>
             <h2 className="font-display text-base font-semibold text-[var(--parlo-ink)]">
-              Everyday {activeLanguage.name} Starters
+              Everyday {activeLanguage.name}
             </h2>
             <span className="hidden sm:inline text-xs text-[var(--parlo-ink-muted)]">
-              Curated for {activeCulture.cityLine}
+              {activeCulture.cityLine}
             </span>
           </div>
         </div>

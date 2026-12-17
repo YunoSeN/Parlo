@@ -27,7 +27,6 @@ import { CEFR_DESCRIPTIONS } from "../data/catalog";
 import { LiveConnectionState } from "../hooks/useLivePartner";
 import { SoundscapeLayerId } from "../lib/ambientAudio";
 import { speakWithBrowserTts } from "../lib/audio";
-import { CountryFontSpec } from "../lib/cultures";
 import { DailyCulturalMission } from "../lib/dailyMission";
 import { RegionalDialectOption } from "../lib/dialects";
 import { getRoleplayArtifact } from "../lib/roleplayArtifacts";
@@ -67,15 +66,13 @@ type DeckTab = "coach" | "hints" | "goals";
 
 interface StudioViewProps {
   language: LanguageOption;
-  onSelectLanguage: (code: string) => void;
   level: CefrLevel;
   onSelectLevel: (level: CefrLevel) => void;
   voiceName: VoiceName;
   onSelectVoice: (voice: VoiceName) => void;
   scenario: Scenario;
-  allScenarios?: Scenario[];
-  categoryFont?: CountryFontSpec;
-  onSelectScenario?: (scenario: Scenario) => void;
+  onSelectScenario: (scenario: Scenario) => void;
+  onPractice: (scenario: Scenario) => void;
   onOpenScenarios: () => void;
   onOpenSpatial: () => void;
   correctionStyle: CorrectionStyle;
@@ -152,13 +149,13 @@ function formatTimer(seconds: number): string {
 
 export function StudioView({
   language,
-  onSelectLanguage,
   level,
   onSelectLevel,
   voiceName,
   onSelectVoice,
   scenario,
-  categoryFont,
+  onSelectScenario,
+  onPractice,
   onOpenScenarios,
   onOpenSpatial,
   correctionStyle,
@@ -229,7 +226,7 @@ export function StudioView({
   const isConnecting = connectionState === "connecting";
 
   useEffect(() => {
-    transcriptEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (turns.length) transcriptEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [turns.length, turns[turns.length - 1]?.text]);
 
   // Live broadcast desk keyboard shortcuts: M = mute/unmute, H = reply hints, Space = Hold-to-Talk
@@ -349,23 +346,25 @@ export function StudioView({
     scenario.starterPhrases[scenario.defaultLanguageCode] ??
     [];
 
-  return (
-    <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-6">
-      {/* Studio Landing Section with 3D Rolodex, GlowCtaButton & GlowingEdgeCard Dialect Grid */}
-      <StudioLandingHero
-        language={language}
-        level={level}
-        scenario={scenario}
-        isLive={isLive}
-        isConnecting={isConnecting}
-        categoryFont={categoryFont}
-        onSelectLanguage={onSelectLanguage}
-        onStartSession={onStartSession}
-        onEndSession={onEndSession}
-        onOpenScenarios={onOpenScenarios}
-        onOpenSpatial={onOpenSpatial}
-      />
+  const inSession = isLive || isConnecting;
+  useEffect(() => {
+    if (!inSession && (lastArchivedSession || errorMessage)) {
+      document.getElementById("practice-controls")?.scrollIntoView();
+    }
+  }, [inSession, lastArchivedSession, errorMessage]);
 
+  return (
+    <>
+      {!inSession && (
+        <StudioLandingHero
+          scenario={scenario}
+          onSelectScenario={onSelectScenario}
+          onPractice={onPractice}
+          onOpenScenarios={onOpenScenarios}
+          onOpenSpatial={onOpenSpatial}
+        />
+      )}
+      <div id="practice-controls" className="max-w-[1360px] mx-auto px-4 sm:px-6 py-6 scroll-mt-20">
       {/* Collapsible Practice Settings Summary Bar (Progressive Disclosure) */}
       <div className="rounded-xl border border-[var(--parlo-border)] bg-[var(--parlo-surface)]/85 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--parlo-ink-secondary)]">
@@ -1591,6 +1590,7 @@ export function StudioView({
         onClose={() => setSelectedWordAnchor(null)}
         onSavePhrase={onSavePhrase}
       />
-    </div>
+      </div>
+    </>
   );
 }
